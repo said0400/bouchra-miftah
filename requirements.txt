@@ -1,0 +1,5 @@
+yt-dlp>=2025.10.22
+requests>=2.32.0
+Pillow>=10.0.0
+arabic-reshaper>=3.0.0
+python-bidi>=0.4.2
