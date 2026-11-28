@@ -43,7 +43,7 @@ class TestConfig(Base):
         self.assertTrue(cfg["facebook_page_url"].startswith("https://"))
 
     def test_invalid_values_rejected(self):
-        for bad in ({"speed": 9}, {"max_video_mb": 0}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
+        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"video_max_width": 1075}, {"max_video_mb": 0}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
                     {"ambiguous_send_policy": "maybe"}, {"apify_actor": "noslash"}, {"apify_results_limit": 500},
                     {"facebook_page_url": ""}, {"apify_extra_input": []}):
             with self.assertRaises(RuntimeError, msg=str(bad)):
@@ -390,72 +390,118 @@ class TestRun(Base):
 
 
 class TestCaption(Base):
-    def render_png(self, text, **over):
-        out = self.tmp / "c.png"
-        m.make_caption(text, out, {**self.cfg, **over})
+    def draw(self, text, **over):
         from PIL import Image
-        img = Image.open(out)
-        return img, img.getchannel("A")
+        out = self.tmp / "c.png"
+        h = m.make_caption(text, out, {**self.cfg, **over})
+        return (h, Image.open(out).convert("RGBA")) if h else (0, None)
 
-    def white_bbox(self, img):
-        px = img.convert("RGBA").load()
-        xs, ys = [], []
-        for y in range(img.height):
-            for x in range(img.width):
-                r, g, b, a = px[x, y]
-                if r > 230 and g > 230 and b > 230 and a > 200:
-                    xs.append(x); ys.append(y)
-        return (min(xs), max(xs), min(ys), max(ys)) if xs else None
+    @staticmethod
+    def pixels(img):
+        px = img.load()
+        return [px[x, y] for y in range(img.height) for x in range(img.width)]
 
-    def test_empty_text_transparent(self):
-        _, a = self.render_png("   😀 https://x.com ")
-        self.assertEqual(a.getextrema(), (0, 0))
+    @staticmethod
+    def yellow(p, tol=12):
+        return p[3] > 200 and abs(p[0] - 255) <= tol and abs(p[1] - 212) <= tol and p[2] <= tol
 
-    def test_three_languages_render_with_correct_alignment(self):
-        ar = self.white_bbox(self.render_png("مرحبا بكم في قناتنا الجديدة")[0])
-        fr = self.white_bbox(self.render_png("Découvrez la nouvelle chanson « Été » — déjà disponible !")[0])
-        en = self.white_bbox(self.render_png("Brand new track out now, listen on all platforms")[0])
-        for bb in (ar, fr, en):
-            self.assertIsNotNone(bb)
-        self.assertGreater(ar[1], 1000 - 20)          # Arabic hugs the right edge
-        self.assertLess(fr[0], 80); self.assertLess(en[0], 80)   # French/English start on the left
+    def row_box(self, img, row):
+        px = img.load()
+        xs = [x for x in range(img.width) if px[x, row][3] > 200]
+        return min(xs), max(xs)
 
-    def test_mixed_and_long_text_fits_panel(self):
-        long = ("هذا نص طويل جدا " * 60) + " Texte français très long " * 40
-        img, a = self.render_png(long)
-        bb = self.white_bbox(img)
-        self.assertLessEqual(bb[3], self.cfg["caption_panel_height"] - 20)
-        self.assertGreater(bb[0], 28); self.assertLess(bb[1], 1080 - 28)
+    def test_no_text_no_file(self):
+        self.assertEqual(self.draw("  https://x.com  ")[0], 0)
+
+    def test_always_two_lines_and_size_follows_length(self):
+        short = m.plan_caption("Nouveau single disponible", self.cfg)
+        mid = m.plan_caption("Nouveau single de la semaine " * 3, self.cfg)
+        long = m.plan_caption("كلمة " * 80, self.cfg)
+        for pl in (short, mid, long):
+            self.assertEqual(len(pl["lines"]), 2)
+        self.assertEqual(short["size"], self.cfg["caption_font_max"])
+        self.assertLess(mid["size"], short["size"])
+        self.assertEqual(long["size"], self.cfg["caption_font_min"])
+        self.assertTrue(long["lines"][-1].endswith("\u2026"))
+        self.assertEqual(len(m.plan_caption("Hello", self.cfg)["lines"]), 1)      # one word cannot be split
+
+    def test_lines_are_balanced(self):
+        pl = m.plan_caption("aa bb cc dd ee ff gg hh", self.cfg)
+        self.assertEqual(pl["lines"], ["aa bb cc dd", "ee ff gg hh"])
+
+    def test_max_words_option(self):
+        pl = m.plan_caption("one two three four five six", {**self.cfg, "caption_max_words": 4})
+        self.assertEqual(" ".join(pl["lines"]), "one two three four\u2026")
+
+    def test_punctuation_never_orphaned(self):
+        pl = m.plan_caption("D\u00e9couvrez la nouvelle chanson \u00ab \u00c9t\u00e9 \u00bb d\u00e9j\u00e0 disponible partout", self.cfg)
+        self.assertFalse(pl["lines"][0].endswith("\u00ab")); self.assertFalse(pl["lines"][1].startswith("\u00bb"))
+        self.assertEqual(m.glue_punctuation("a ! b ( c".split()), ["a !", "b", "( c"])
+
+    def test_boxes_hug_each_line_and_are_opaque_yellow(self):
+        text = "Brand new track out now"
+        h, img = self.draw(text)
+        pl = m.plan_caption(text, self.cfg)
+        line_h = h // 2
+        self.assertEqual(h, line_h * 2)
+        px = img.load()
+        widths = []
+        for i, line in enumerate(pl["lines"]):
+            row = i * line_h + line_h // 2
+            left, right = self.row_box(img, row)
+            expect = m.line_width(line, pl["rtl"], pl["size"], pl["font"], pl["bitmaps"]) + 2 * m.pad_x(pl["size"])
+            self.assertAlmostEqual(right - left + 1, expect, delta=3)              # no extra yellow
+            self.assertTrue(self.yellow(px[left + 2, row]))                       # opaque accent colour
+            self.assertEqual(px[max(left - 3, 0), row][3], 0)                     # nothing outside the box
+            widths.append(right - left)
+        self.assertNotEqual(widths[0], widths[1])                                 # each line has its own width
+        self.assertEqual(px[0, 0][3], 0); self.assertEqual(px[1079, h - 1][3], 0)
+        ink = sum(1 for p in self.pixels(img) if p[3] > 200 and p[0] < 60 and p[1] < 60 and p[2] < 60)
+        self.assertGreater(ink, 300)                                              # black text exists
+
+    def test_emoji_rendered_in_colour(self):
+        pl = m.plan_caption("\U0001F3A7", self.cfg)
+        self.assertIsNotNone(pl["bitmaps"][0], "Noto Color Emoji font missing")
+        h, img = self.draw("\U0001F3A7")
+        other = sum(1 for p in self.pixels(img) if p[3] > 200 and not self.yellow(p, 25))
+        self.assertGreater(other, 300)
+
+    def test_text_without_emoji_font_still_works(self):
+        h, img = self.draw("Salut \U0001F3B5 \u00e0 tous", emoji_font_path="/nonexistent.ttf")
+        self.assertGreater(h, 0)
+
+    def test_two_arabic_words_match_the_same_words_drawn_alone(self):
+        h2, both = self.draw("\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0645")
+        h1, a = self.draw("\u0633\u0644\u0627\u0645")
+        _, b = self.draw("\u0639\u0644\u064a\u0643\u0645")
+        self.assertEqual(h2, 2 * h1)
+
+        def ink_box(img):
+            dark = img.convert("RGBA").point(lambda v: 255 if v < 60 else 0).getchannel("R")
+            alpha = img.getchannel("A").point(lambda v: 255 if v > 200 else 0)
+            from PIL import ImageChops
+            return ImageChops.multiply(dark, alpha).getbbox()
+        top, bottom = both.crop((0, 0, 1080, h1)), both.crop((0, h1, 1080, h2))
+        self.assertEqual(ink_box(top), ink_box(a)); self.assertEqual(ink_box(bottom), ink_box(b))
 
     def test_pillow_uses_basic_layout_so_arabic_is_not_reversed_twice(self):
         from PIL import ImageFont
         seen = {}
         real = ImageFont.truetype
-        def spy(*a, **k):
-            seen.update(k)
-            return real(*a, **k)
+        def spy(path, *a, **k):
+            seen[str(path)] = k.get("layout_engine")
+            return real(path, *a, **k)
         with mock.patch.object(ImageFont, "truetype", spy):
-            self.render_png("مرحبا")
-        self.assertEqual(seen.get("layout_engine"), ImageFont.Layout.BASIC)
+            m.plan_caption("\u0645\u0631\u062d\u0628\u0627 \u0628\u0643\u0645", self.cfg)
+        self.assertEqual(seen[self.cfg["font_path"]], ImageFont.Layout.BASIC)
 
-    def test_arabic_glyph_order_matches_reference(self):
-        """Pixel-level guard: the first Arabic word must sit at the RIGHT end of the line."""
-        from PIL import Image, ImageDraw, ImageFont
-        import arabic_reshaper
-        from bidi.algorithm import get_display
-        img, _ = self.render_png("سلام عليكم ورحمة الله")
-        font = ImageFont.truetype(self.cfg["font_path"], self.cfg["caption_font_size"], layout_engine=ImageFont.Layout.BASIC)
-        ref = Image.new("L", (1080, 200), 0)
-        ImageDraw.Draw(ref).text((1020, 20), get_display(arabic_reshaper.reshape("سلام عليكم ورحمة الله"), base_dir="R"),
-                                 font=font, fill=255, anchor="ra", stroke_width=1)
-        ref_box = ref.point(lambda v: 255 if v > 200 else 0).getbbox()
-        got = self.white_bbox(img)
-        self.assertAlmostEqual(got[1], ref_box[2] - 1, delta=3)     # same right edge
-        self.assertAlmostEqual(got[1] - got[0], ref_box[2] - ref_box[0] - 1, delta=4)  # same width
-
-    def test_cleaning(self):
-        self.assertEqual(m.clean_caption("Salut 😀🎵 https://a.b/c  \u200fعالم", 100), "Salut عالم")
-        self.assertTrue(m.is_rtl("مرحبا hello")); self.assertFalse(m.is_rtl("Hello مرحبا world")); self.assertFalse(m.is_rtl("Été"))
+    def test_cleaning_and_emoji_extraction(self):
+        text = m.clean_caption("Salut \U0001F600\U0001F3B5 https://a.b/c  \u200f\u0639\u0627\u0644\u0645\n\nfin", 100)
+        self.assertEqual(text, "Salut \U0001F600\U0001F3B5 \u0639\u0627\u0644\u0645 fin")
+        flat, found = m.extract_emoji("Salut \U0001F600\U0001F3B5 \u0639\u0627\u0644\u0645 \u2764\ufe0f")
+        self.assertEqual(found, ["\U0001F600", "\U0001F3B5", "\u2764\ufe0f"])
+        self.assertEqual(flat[:6], "Salut " ); self.assertNotIn("\ufe0f", flat)
+        self.assertTrue(m.is_rtl("\u0645\u0631\u062d\u0628\u0627 hello")); self.assertFalse(m.is_rtl("Hello \u0645\u0631\u062d\u0628\u0627 world"))
 
 
 class TestMedia(Base):
@@ -470,11 +516,53 @@ class TestMedia(Base):
                    "-of", "csv=p=0", str(path)])
         return v, m.has_audio(path), m.probe_duration(path)
 
-    def test_render_all_cases(self):
+    def frame(self, video, t=1):
+        from PIL import Image
+        png = self.tmp / "frame.png"
+        m.cmd(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(t), "-i", str(video), "-frames:v", "1", str(png)])
+        return Image.open(png).convert("RGB")
+
+    @staticmethod
+    def is_yellow(p, tol=45):
+        return abs(p[0] - 255) <= tol and abs(p[1] - 212) <= tol and p[2] <= tol + 15
+
+    def test_render_design_geometry_and_no_speedup(self):
         a1 = self.tmp / "a1.mp4"; self.synth(a1)
-        o1 = m.render(a1, "اختبار عربي — Test français : été — English 😀", self.tmp / "o1.mp4", self.cfg)
+        text = "\u0627\u062e\u062a\u0628\u0627\u0631 \u0639\u0631\u0628\u064a \u2014 Test fran\u00e7ais : \u00e9t\u00e9 \u2014 English \U0001F3B5"
+        o1 = m.render(a1, text, self.tmp / "o1.mp4", self.cfg)
         wh, aud, dur = self.probe(o1)
-        self.assertEqual(wh, "1080,1920"); self.assertTrue(aud); self.assertTrue(2.9 < dur < 3.5)
+        self.assertEqual(wh, "1080,1920"); self.assertTrue(aud)
+        self.assertTrue(3.7 < dur < 4.4, dur)                                      # NOT sped up
+        cap_h = m.make_caption(text, self.tmp / "cap.png", self.cfg)
+        g = m.layout(640, 360, cap_h, self.cfg)
+        fr = self.frame(o1); px = fr.load(); tw = g["fw"] + 2 * g["b"]
+        self.assertTrue(self.is_yellow(px[g["x"] + tw // 2, g["y"] + g["b"] // 2]), "top border")
+        self.assertTrue(self.is_yellow(px[g["x"] + g["b"] // 2, g["y"] + g["fh"] // 2]), "left border")
+        self.assertTrue(self.is_yellow(px[g["x"] + tw - g["b"] // 2 - 1, g["y"] + g["fh"] // 2]), "right border")
+        row = g["cap_y"] + cap_h - 3                                               # bottom of the caption boxes
+        self.assertGreater(sum(self.is_yellow(px[x, row]) for x in range(1080)), 150)
+        self.assertLess(g["cap_y"] + cap_h, g["y"])                                # caption sits above the video
+
+    def test_layout_stays_on_canvas_for_any_video_shape(self):
+        for src in [(1080, 1920), (1920, 1080), (1080, 1080), (300, 300), (720, 1280), (240, 426)]:
+            for cap_h in (0, 120, 240):
+                g = m.layout(*src, cap_h, self.cfg)
+                tw = g["fw"] + 2 * g["b"]
+                self.assertGreaterEqual(g["x"], 0); self.assertLessEqual(g["x"] + tw, 1080)
+                self.assertLessEqual(g["y"] + g["fh"] + 2 * g["b"], 1900)
+                if cap_h:
+                    self.assertGreaterEqual(g["cap_y"], 20)
+                    self.assertLessEqual(g["cap_y"] + cap_h + self.cfg["caption_gap_px"], g["y"])
+                self.assertTrue(all(v % 2 == 0 for v in g.values()))
+        g = m.layout(1080, 1920, 200, self.cfg)
+        self.assertEqual((g["fh"], g["fw"]), (1240, 696))
+
+    def test_rotation_flag_swaps_size(self):
+        self.assertEqual(m.effective_size({"width": 1920, "height": 1080, "side_data_list": [{"rotation": -90}]}), (1080, 1920))
+        self.assertEqual(m.effective_size({"width": 1920, "height": 1080, "tags": {"rotate": "90"}}), (1080, 1920))
+        self.assertEqual(m.effective_size({"width": 720, "height": 1280}), (720, 1280))
+
+    def test_render_without_text_or_audio_and_size_cap(self):
         a2 = self.tmp / "a2.mp4"; self.synth(a2, audio=False)
         wh, aud, _ = self.probe(m.render(a2, "", self.tmp / "o2.mp4", self.cfg))
         self.assertEqual(wh, "1080,1920"); self.assertFalse(aud)
