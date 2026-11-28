@@ -44,13 +44,26 @@
       "video_message_id": "3EB02580FE3991D8606803",
       "text_message_id": "3EB0A37C5DEFB8192AF1D3",
       "completed_at": 1795826460
+    },
+    "2033601671359329": {
+      "url": "https://www.facebook.com/reel/2033601671359329/",
+      "link": "https://www.facebook.com/reel/2033601671359329/",
+      "text": "يوتيوبر مغربي جرب الخروف الملكي عند طباخ الملك الراحل الحسن الثاني فجولة أكل الشوارع 🇲🇦\nFarhane Vlogs ©️",
+      "video_sent": false,
+      "text_sent": false,
+      "status": "skipped",
+      "attempts": 0,
+      "discovered_at": 1795878430,
+      "seq": 3,
+      "published_at": 1795876858,
+      "last_error": "video longer than max_source_seconds (300s)"
     }
   },
-  "next_seq": 3,
+  "next_seq": 4,
   "health": {
     "failures": 0,
     "alerted": false
   },
-  "last_success": 1795860249,
+  "last_success": 1795878430,
   "heartbeat": "2026-W48"
 }
