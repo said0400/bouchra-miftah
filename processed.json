@@ -4,19 +4,16 @@
       "url": "https://www.facebook.com/reel/1912449303254394/",
       "link": "https://www.facebook.com/reel/1912449303254394/",
       "text": "يوتيوبر مغربي فجولة بشوارع القدس وتصدم من الكرم وضيافة ديال الشعب الفلسطيني ❤️",
-      "direct_urls": [
-        "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQMpEUtSqOn4wQlUQrKmU49CO7_0n4kAjcoeLC9ni3FV2G-BQKxX93kTaqqcrTJIfi53UMRvbR72vTLdQK8wLyCjcyLCa2qbCFx7eqiYTqBafw.mp4?_nc_cat=107&_nc_sid=5e9851&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=kIvETtVg2Y8Q7kNvwF6Uooh&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE5Mjk1NzM3NjExODM0MDIsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjEzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=6ca57d3cc8ce8608&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9FOTNBQjcxNjE0NUM0MDc3OERDRDg1QzU5NTk0MkVDMl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50Lzc2N0FEMUJFQTFFMjQ4NDNBQTNDNTIwM0JDMDRGMDgwX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbUutPp_LvtBhUCKAJDMywXQGqyHKwIMScYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=iVB8qtPm8MI_yGNvkMaAFw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U1Sa0nTfJhTPVDT6oWKDRALQobh1IZ4hr17Pln3zK9-jAukE__bTbP2Bc3qGDaEoznJ2r_tJEE2mlPW0zObcT46N7frmauuh5WtQReHxXtnLN9H8b_Gf0xQUyKc&oh=00_AQU-WEOPQiy-bhQO--6_aZyHUy-OzsKutLT-E8_YmDo0gQ&oe=6B0FEEED&bitrate=2856635&tag=dash_h264-basic-gen2_720p",
-        "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQP4bJ7xirzZpIALhVcOkS8RPO6MOSMbI8CnRYkgeIda7fBca92Mgch2N5_HRRka2NUsweiyErHfRb5Xli_DGVmP9sRNPDOY4hpPNZO2ZA.mp4?_nc_cat=108&_nc_sid=8bf8fe&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=VctROugSkTAQ7kNvwGaitf9&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTkyOTU3Mzc2MTE4MzQwMiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTMsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=iVB8qtPm8MI_yGNvkMaAFw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXQsAcJ3fLcpYeF9kxa34Ev5GBD6dAysMHiLzSgwWnIng&oe=6B10016A&bitrate=385236&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1795826220,
       "seq": 0,
       "published_at": 1795791750,
       "video_message_id": "3EB01E9295EE65B5050B3D",
-      "text_message_id": "3EB0F2CBCD4BDC97CA8C15"
+      "text_message_id": "3EB0F2CBCD4BDC97CA8C15",
+      "completed_at": 1795826333
     },
     "1459565516265810": {
       "url": "https://www.facebook.com/reel/1459565516265810/",
@@ -26,13 +23,14 @@
         "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNzdB1x2KbijAk_Q88Rq6PWbqJi3ioOxuVfDKli4Xbt4bGsdhvYVXnfwGrHY_Vvx9cHAZ4VT2PdsHSaZn3vu57Xp0_mWraIUdxr5DXlV9IkpQ.mp4?_nc_cat=100&_nc_sid=5e9851&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=c68ctBG69wEQ7kNvwEwXQVL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE0NjAxODM3OTYyOTY1NDYsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTg5LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=1abfa0c6137036b6&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9DNDA5OUZGMzk4MjM0RTg2ODkxMUFCRTY4MDNDRDdCMV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50Lzg2RDhBOUYxNkMxNTQzQTE4MDhDMTRGMTIxNjRBMjFFX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbEreGH8YGYBRUCKAJDMywXQGelT987ZFoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=iVB8qtPm8MI_yGNvkMaAFw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXgyF5Uu2IjyKgqJUaEG6Ud8H0keXyKzyBa4W7_gJj0-A&oe=6B0FF4C4&bitrate=1051543&tag=dash_h264-basic-gen2_720p",
         "https://video-iad3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQOI32A-1iRrjTyHwxMS9vAonXebJ9LglmYR94sMQFGWGZhdZ_2WH_tXEsAK5WwnCUoFIKK5W0r-4xUH1_mjO5bEnxypGCwH-_ORD_prUQ.mp4?_nc_cat=100&_nc_sid=8bf8fe&_nc_ht=video-iad3-2.xx.fbcdn.net&_nc_ohc=As5behxwxi8Q7kNvwH9o_RL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTQ2MDE4Mzc5NjI5NjU0NiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODksInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=iVB8qtPm8MI_yGNvkMaAFw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U61u8FZrpvieKWB8Dc2WJZHt6EMOR6EkcFgz2KSnvQxPDEEJtDcRdqEwMh61nZ1asZpRnon_DJUc0Vjw-g33bsSVJC7xr6t-N8Xp8ADBr0Vv57ide8pBE_SJYu4&oh=00_AQVIreL-0mSelm-9imh8I6cvPAGxojw5kGxYNnucR1mvzQ&oe=6B1001F6&bitrate=282593&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1795826220,
       "seq": 1,
-      "published_at": 1795814397
+      "published_at": 1795814397,
+      "video_message_id": "3EB01993AA88D73FC01142"
     },
     "1700616121550534": {
       "url": "https://www.facebook.com/reel/1700616121550534/",
