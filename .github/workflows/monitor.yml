@@ -35,10 +35,10 @@ jobs:
             echo '{}' > state-data/processed.json
           fi
 
-      - name: Install FFmpeg and fonts
+      - name: Install FFmpeg and fonts (condensed bold + colour emoji)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu-core
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu-extra fonts-noto-color-emoji libfribidi0
 
       - uses: actions/setup-python@v5
         with:
