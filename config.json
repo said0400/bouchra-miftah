@@ -1,24 +1,27 @@
 {
-  "facebook_page_url": "https://www.facebook.com/Remusiccc/reels/",
-  "listing_method": "auto",
-  "listing_urls": [],
-  "manual_urls": [],
+  "facebook_page_url": "https://www.facebook.com/Remusiccc/",
 
-  "max_scan_items": 40,
+  "apify_actor": "lordfloofington/facebook-posts-scraper",
+  "apify_results_limit": 12,
+  "apify_newer_than_hours": 6,
+  "apify_max_charge_usd": 0.25,
+  "apify_timeout_seconds": 300,
+  "apify_extra_input": {},
+
+  "latest_count": 3,
   "max_items_per_run": 3,
-  "max_item_age_hours": 0,
-  "skip_existing_on_first_run": true,
-  "state_max_items": 1000,
+  "state_max_items": 500,
 
   "max_attempts": 5,
-  "retry_backoff_minutes": 30,
+  "retry_backoff_minutes": 60,
   "ambiguous_send_policy": "skip",
   "checkpoint_push": true,
+  "alert_after_failures": 3,
 
-  "run_deadline_minutes": 30,
-  "min_item_seconds": 180,
+  "run_deadline_minutes": 40,
+  "min_item_seconds": 240,
   "download_timeout_seconds": 600,
-  "ffmpeg_timeout": 900,
+  "ffmpeg_timeout": 1200,
   "api_timeout": 180,
 
   "max_source_mb": 300,
@@ -27,7 +30,7 @@
   "max_video_mb": 15,
   "foreground_ratio": "4:5",
   "speed": 1.34,
-  "x264_preset": "medium",
+  "x264_preset": "veryfast",
   "crf_start": 23,
   "audio_bitrate": "64k",
 
