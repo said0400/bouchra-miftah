@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Best-effort public Facebook video/Reel monitor -> WhatsApp (GREEN-API).
-Only publicly accessible content. No login / CAPTCHA / privacy bypass.
+"""Facebook Reels/Videos -> WhatsApp bot.
+
+Apify (listing) -> download (direct URL or yt-dlp) -> ffmpeg (9:16 + caption) -> GREEN-API.
+Runs every 2 hours on GitHub Actions, sends only NEW reels/videos (max `latest_count`), and
+exits quietly when there is nothing new.
 
 Modes:
-  python main.py             normal run (needs the GREEN_API_* secrets)
-  python main.py --dry-run   real listing/download/render, but NO WhatsApp message and the
-                             real processed.json is not touched
-  python main.py --test      offline self-test of the whole logic with fake network/sending
+  python main.py             normal run
+  python main.py --list      call Apify only and print the videos it found (no download/send)
+  python main.py --dry-run   full pipeline but nothing is sent and the real state is untouched
+Tests: python -m unittest discover -s tests -v
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import logging
+import math
 import os
 import pathlib
 import re
@@ -23,41 +29,44 @@ import tempfile
 import time
 
 import requests
-from yt_dlp import YoutubeDL
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CFG_FILE = ROOT / "config.json"
-STATE_FILE = ROOT / "processed.json"
-LOG = logging.getLogger("fbmonitor")
+STATE_FILE = pathlib.Path(os.environ.get("STATE_FILE") or ROOT / "processed.json")
+LOG = logging.getLogger("fbbot")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 FB_WATCH = "https://www.facebook.com/watch/?v="
-SECRET_ENV = ("GREEN_API_TOKEN", "GREEN_API_ID_INSTANCE", "WHATSAPP_PHONE",
-              "GREEN_API_URL", "GREEN_API_MEDIA_URL")
-TERMINAL = {"done", "baseline", "skipped", "gave_up"}
+APIFY_API = "https://api.apify.com/v2"
+RUN_DONE = {"SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"}
+SECRET_ENV = ("APIFY_TOKEN", "GREEN_API_TOKEN", "GREEN_API_ID_INSTANCE", "WHATSAPP_PHONE",
+              "GREEN_API_URL", "GREEN_API_MEDIA_URL", "YTDLP_PROXY")
+TERMINAL = {"done", "skipped", "gave_up"}
 DRY = False                      # --dry-run: never call the WhatsApp API
 DEADLINE: float | None = None    # absolute time.time() after which no new work may start
 
 
-# --- CONFIG-SCHEMA-BEGIN (the self-test ignores this block when checking that every key is used)
+# --- CONFIG-SCHEMA-BEGIN (the tests ignore this block when checking that every key is used)
 DEFAULTS = {
     "facebook_page_url": "",
-    "listing_method": "auto",
-    "listing_urls": [],
-    "manual_urls": [],
-    "max_scan_items": 40,
+    "apify_actor": "lordfloofington/facebook-posts-scraper",
+    "apify_results_limit": 12,
+    "apify_newer_than_hours": 6,
+    "apify_max_charge_usd": 0.25,
+    "apify_timeout_seconds": 300,
+    "apify_extra_input": {},
+    "latest_count": 3,
     "max_items_per_run": 3,
-    "max_item_age_hours": 0,
-    "skip_existing_on_first_run": True,
-    "state_max_items": 1000,
+    "state_max_items": 500,
     "max_attempts": 5,
-    "retry_backoff_minutes": 30,
+    "retry_backoff_minutes": 60,
     "ambiguous_send_policy": "skip",
     "checkpoint_push": True,
-    "run_deadline_minutes": 30,
-    "min_item_seconds": 180,
+    "alert_after_failures": 3,
+    "run_deadline_minutes": 40,
+    "min_item_seconds": 240,
     "download_timeout_seconds": 600,
-    "ffmpeg_timeout": 900,
+    "ffmpeg_timeout": 1200,
     "api_timeout": 180,
     "max_source_mb": 300,
     "max_source_seconds": 300,
@@ -65,7 +74,7 @@ DEFAULTS = {
     "max_video_mb": 15,
     "foreground_ratio": "4:5",
     "speed": 1.34,
-    "x264_preset": "medium",
+    "x264_preset": "veryfast",
     "crf_start": 23,
     "audio_bitrate": "64k",
     "caption_panel_height": 570,
@@ -79,14 +88,15 @@ DEFAULTS = {
     "text_message_header": "النص الأصلي للمنشور:",
     "max_whatsapp_text_chars": 4000,
 }
-POSITIVE = ("max_scan_items", "max_items_per_run", "max_attempts", "run_deadline_minutes",
+POSITIVE = ("apify_results_limit", "apify_timeout_seconds", "latest_count", "max_items_per_run",
+            "state_max_items", "max_attempts", "alert_after_failures", "run_deadline_minutes",
             "download_timeout_seconds", "ffmpeg_timeout", "api_timeout", "max_source_mb",
             "max_source_seconds", "max_video_mb", "speed", "caption_panel_height",
             "caption_font_size", "caption_line_height", "caption_max_lines", "max_caption_chars",
-            "max_whatsapp_text_chars", "state_max_items")
-NON_NEGATIVE = ("retry_backoff_minutes", "max_item_age_hours", "min_item_seconds")
+            "max_whatsapp_text_chars")
+NON_NEGATIVE = ("apify_newer_than_hours", "apify_max_charge_usd", "retry_backoff_minutes",
+                "min_item_seconds")
 CHOICES = {
-    "listing_method": ("auto", "ytdlp", "scrape"),
     "ambiguous_send_policy": ("skip", "retry"),
     "foreground_ratio": ("4:5", "3:4"),
     "x264_preset": ("ultrafast", "superfast", "veryfast", "faster", "fast",
@@ -97,6 +107,10 @@ CHOICES = {
 
 class TimeBudgetExceeded(RuntimeError):
     """The run's time budget is exhausted: stop cleanly, do NOT count it as a failed attempt."""
+
+
+class SkipItem(Exception):
+    """This video can never be processed (too long / too big): mark it skipped, no retry."""
 
 
 class SendError(RuntimeError):
@@ -136,10 +150,14 @@ def validate_cfg(cfg):
         raise RuntimeError("config.json: 'max_download_height' must be between 240 and 2160")
     if cfg["max_video_mb"] > 100:
         raise RuntimeError("config.json: 'max_video_mb' cannot exceed 100 (GREEN-API limit)")
+    if cfg["apify_results_limit"] > 100:
+        raise RuntimeError("config.json: 'apify_results_limit' cannot exceed 100 (cost safety)")
     if cfg["min_item_seconds"] >= cfg["run_deadline_minutes"] * 60:
         raise RuntimeError("config.json: 'min_item_seconds' must be smaller than run_deadline_minutes")
-    if not (cfg["facebook_page_url"] or cfg["listing_urls"] or cfg["manual_urls"]):
-        raise RuntimeError("config.json: set facebook_page_url (or listing_urls / manual_urls)")
+    if not cfg["facebook_page_url"].startswith(("https://", "http://")):
+        raise RuntimeError("config.json: set facebook_page_url to a full Facebook URL")
+    if "/" not in cfg["apify_actor"]:
+        raise RuntimeError("config.json: 'apify_actor' must look like 'username/actor-name'")
     if not pathlib.Path(cfg["font_path"]).exists():
         raise RuntimeError("config.json: font_path does not exist: " + cfg["font_path"])
 
@@ -156,11 +174,11 @@ def get_cfg(path=None):
 
 # ---------------------------------------------------------------- helpers
 def redact(text) -> str:
-    """Remove secrets (token, instance id, phone, hosts) from any message."""
+    """Remove secrets (tokens, instance id, phone, hosts, proxy) from any message."""
     text = str(text)
     for name in SECRET_ENV:
         value = os.environ.get(name, "").strip()
-        if value:
+        if len(value) >= 4:
             text = text.replace(value, "***")
             digits = re.sub(r"\D", "", value)
             if name == "WHATSAPP_PHONE" and len(digits) >= 8:
@@ -170,9 +188,15 @@ def redact(text) -> str:
 
 def load_json(path, default):
     try:
-        return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        raw = pathlib.Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
         return default
+    if not raw.strip():
+        return default
+    try:
+        return json.loads(raw)
+    except ValueError as ex:       # never silently reset a corrupt state: that would resend everything
+        raise RuntimeError(f"{pathlib.Path(path).name} is not valid JSON: {ex}") from None
 
 
 def atomic_write(path, obj):
@@ -194,7 +218,7 @@ def bounded(seconds, floor=20):
     return min(seconds, left)
 
 
-def cmd(args, timeout=1200):
+def cmd(args, timeout=1200, merge=False):
     limit = bounded(timeout)
     try:
         p = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=limit)
@@ -204,167 +228,304 @@ def cmd(args, timeout=1200):
         raise RuntimeError(f"{args[0]} timed out after {int(timeout)}s") from None
     if p.returncode:
         raise RuntimeError(redact(p.stderr[-2000:]))
-    return p.stdout.strip()
+    return (p.stdout + "\n" + p.stderr).strip() if merge else p.stdout.strip()
 
 
-# ---------------------------------------------------------------- listing
+# ---------------------------------------------------------------- Apify listing
 ID_PATTERNS = [re.compile(p) for p in (
-    r"/reel/(\d{8,})",
-    r"/videos/(?:[\w.\-%]+/)?(\d{8,})",
-    r"/watch/?\?v=(\d{8,})",
-    r"[?&]v=(\d{8,})",
-    r'"video_id":"(\d{8,})"',
+    r"/reel/(\d{6,})",
+    r"/videos/(?:[\w.\-%]+/)?(\d{6,})",
+    r"/watch/?\?v=(\d{6,})",
+    r"[?&]v=(\d{6,})",
 )]
+VIDEO_URL_RE = re.compile(r"/(?:reel|reels|videos|watch)\b|[?&]v=\d")
+DIRECT_KEYS = ("playable_url_quality_hd", "browser_native_hd_url", "hdsrc", "hd_src", "playable_url",
+               "browser_native_sd_url", "sdsrc", "sd_src", "videourl", "video_url", "playableurl",
+               "source", "src", "mp4")
 
 
-def scrape_ids(text: str) -> list[str]:
-    """Extract video ids from page HTML / RSS / plain URLs, keeping page order."""
-    text = text.replace("\\/", "/").replace("&amp;", "&")
-    hits = []
+def page_root(url: str) -> str:
+    """https://www.facebook.com/Page/reels/ -> https://www.facebook.com/Page/"""
+    url = url.strip().split("?")[0].rstrip("/")
+    url = re.sub(r"/(videos|reels|posts)$", "", url, flags=re.I)
+    return url + "/"
+
+
+def _is_video_media(m) -> bool:
+    if not isinstance(m, dict):
+        return False
+    kind = str(m.get("__typename") or m.get("type") or m.get("mediaType") or "").lower()
+    return "video" in kind or "reel" in kind or m.get("isVideo") is True
+
+
+def row_ts(row):
+    for k in ("timestamp", "time", "createdAt", "date"):
+        v = row.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return v / 1000.0 if v > 1e12 else float(v)
+        if isinstance(v, str) and v:
+            try:
+                return dt.datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+    return None
+
+
+def _collect_direct(obj, depth=0) -> list[tuple[int, str]]:
+    found: list[tuple[int, str]] = []
+    if depth > 4:
+        return found
+    if isinstance(obj, dict):
+        for key, val in obj.items():
+            lk = str(key).lower()
+            if isinstance(val, str) and val.startswith("http"):
+                if lk in DIRECT_KEYS and "facebook.com/" not in val:
+                    found.append((DIRECT_KEYS.index(lk), val))
+                elif re.search(r"\.mp4(\?|$)", val):
+                    found.append((len(DIRECT_KEYS), val))
+            elif isinstance(val, (dict, list)):
+                found += _collect_direct(val, depth + 1)
+    elif isinstance(obj, list):
+        for v in obj:
+            found += _collect_direct(v, depth + 1)
+    return found
+
+
+def find_direct_urls(obj) -> list[str]:
+    """Direct media URLs (mp4/playable) found anywhere in an Apify row, best quality first."""
+    ordered = [u for _, u in sorted(_collect_direct(obj), key=lambda t: t[0])]
+    return list(dict.fromkeys(ordered))[:4]
+
+
+def to_video(row):
+    """One Apify post row -> video dict, or None when it is not a Reel/Video."""
+    if not isinstance(row, dict) or row.get("error"):
+        return None
+    url = str(row.get("url") or row.get("postUrl") or row.get("topLevelUrl") or "").strip()
+    media = row.get("media") if isinstance(row.get("media"), list) else []
+    video_media = [m for m in media if _is_video_media(m)]
+    if not (row.get("isVideo") is True or video_media or VIDEO_URL_RE.search(url)):
+        return None
+    vid = ""
     for rx in ID_PATTERNS:
-        hits += [(m.start(), m.group(1)) for m in rx.finditer(text)]
-    return list(dict.fromkeys(vid for _, vid in sorted(hits)))
+        m = rx.search(url)
+        if m:
+            vid = m.group(1)
+            break
+    if not vid:
+        for m in video_media:
+            if re.fullmatch(r"\d{6,}", str(m.get("id") or "")):
+                vid = str(m["id"])
+                break
+    if vid:
+        key = vid
+        download_url = f"https://www.facebook.com/reel/{vid}/" if "/reel/" in url else FB_WATCH + vid
+    else:
+        link = url or str((video_media[0] if video_media else {}).get("url") or "")
+        if not link:
+            return None
+        key = str(row.get("postId") or hashlib.sha1(link.encode()).hexdigest()[:16])
+        download_url = link
+    raw_text = row.get("text") or row.get("postText") or row.get("message") or ""
+    text = raw_text.strip() if isinstance(raw_text, str) else ""
+    return {"id": key, "url": url or download_url, "download_url": download_url,
+            "text": text[:8000], "ts": row_ts(row), "direct_urls": find_direct_urls(row)}
 
 
-def listing_urls(cfg, for_ytdlp=False) -> list[str]:
-    urls = list(cfg["listing_urls"])
-    page = cfg["facebook_page_url"].strip().rstrip("/")
-    if page:
-        if not page.startswith(("https://", "http://")):
-            raise ValueError("Use a complete Facebook URL")
-        base = re.sub(r"/(videos|reels)/?$", "", page, flags=re.I)
-        urls += [base + "/videos", base + "/reels"]
-        if not for_ytdlp:
-            urls += [base.replace("://www.facebook.com", "://m.facebook.com") + "/videos", base]
-    return list(dict.fromkeys(urls))
-
-
-def dedupe(entries):
+def extract_videos(rows) -> list[dict]:
+    """Rows -> unique videos, newest first (stable for rows without a timestamp)."""
     seen, out = set(), []
-    for e in entries:
-        if e["id"] not in seen:
-            seen.add(e["id"])
-            out.append(e)
+    for row in rows or []:
+        v = to_video(row)
+        if v and v["id"] not in seen:
+            seen.add(v["id"])
+            out.append(v)
+    out.sort(key=lambda v: -(v["ts"] or 0))
     return out
 
 
-def list_with_ytdlp(cfg):
-    """Method 1: let yt-dlp list the page/feed. Returns (entries, errors)."""
-    found, errors = [], []
-    for url in listing_urls(cfg, for_ytdlp=True):
-        opts = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist",
-                "skip_download": True, "playlistend": cfg["max_scan_items"],
-                "socket_timeout": 25, "retries": 1}
+def window_hours(cfg, state, now) -> int:
+    """Date window for Apify (cheap after the first run); widens automatically after an outage."""
+    base = cfg["apify_newer_than_hours"]
+    last = state.get("last_success")
+    if not base or not last:
+        return 0
+    gap = math.ceil((now - last) / 3600) + 1
+    return int(min(max(base, gap), 24 * 30))
+
+
+def build_apify_input(cfg, state, now) -> dict:
+    inp = {"startUrls": [{"url": page_root(cfg["facebook_page_url"])}],
+           "resultsLimit": cfg["apify_results_limit"]}
+    hours = window_hours(cfg, state, now)
+    if hours:
+        inp["onlyPostsNewerThan"] = f"{hours} hours"
+    inp.update(cfg["apify_extra_input"])
+    return inp
+
+
+def apify_abort(run_id, headers):
+    try:
+        requests.post(f"{APIFY_API}/actor-runs/{run_id}/abort", headers=headers, timeout=20)
+    except requests.RequestException:
+        pass
+
+
+def apify_fetch_rows(cfg, run_input) -> list:
+    """Start the actor, wait for it (long-poll) and return its dataset rows."""
+    token = os.environ["APIFY_TOKEN"].strip()
+    headers = {"Authorization": "Bearer " + token}
+    actor = cfg["apify_actor"].strip().replace("/", "~")
+    params = {}
+    if cfg["apify_max_charge_usd"] > 0:
+        params["maxTotalChargeUsd"] = cfg["apify_max_charge_usd"]    # hard cost cap (pay-per-event)
+    try:
+        r = requests.post(f"{APIFY_API}/acts/{actor}/runs", params=params, json=run_input,
+                          headers=headers, timeout=bounded(60, 15))
+    except requests.RequestException as ex:
+        raise RuntimeError("Apify start failed: " + type(ex).__name__) from None
+    if r.status_code not in (200, 201):
+        raise RuntimeError(f"Apify start failed: HTTP {r.status_code} {redact(r.text[:300])}")
+    run = r.json()["data"]
+    run_id, dataset_id = run["id"], run["defaultDatasetId"]
+    end = time.time() + cfg["apify_timeout_seconds"]
+    while run.get("status") not in RUN_DONE:
+        left = min(end - time.time(), time_left() - 15)
+        if left < 5:
+            apify_abort(run_id, headers)
+            if end - time.time() >= 5:
+                raise TimeBudgetExceeded("run time budget ended while waiting for Apify")
+            raise RuntimeError(f"Apify run {run_id} timed out after {cfg['apify_timeout_seconds']}s")
+        wait = int(min(60, left))
         try:
-            bounded(60)
-            with YoutubeDL(opts) as ydl:
-                data = ydl.extract_info(url, download=False) or {}
-            for e in data.get("entries") or []:
-                if not e:
-                    continue
-                vid = str(e.get("id") or "")
-                if not re.fullmatch(r"\d{8,}", vid):
-                    ids = scrape_ids(str(e.get("url") or e.get("webpage_url") or ""))
-                    vid = ids[0] if ids else ""
-                if vid:
-                    found.append({"id": vid, "webpage_url": FB_WATCH + vid,
-                                  "timestamp": e.get("timestamp")})
-        except TimeBudgetExceeded:
-            raise
-        except Exception as ex:
-            errors.append(f"yt-dlp {url}: {redact(str(ex))[:120]}")
-    return dedupe(found), errors
+            g = requests.get(f"{APIFY_API}/actor-runs/{run_id}", params={"waitForFinish": wait},
+                             headers=headers, timeout=(10, wait + 20))
+        except requests.RequestException as ex:
+            raise RuntimeError("Apify status check failed: " + type(ex).__name__) from None
+        if g.status_code >= 400:
+            raise RuntimeError(f"Apify status check failed: HTTP {g.status_code}")
+        run = g.json()["data"]
+    if run["status"] != "SUCCEEDED":
+        raise RuntimeError(f"Apify run {run_id} ended with status {run['status']}")
+    try:
+        d = requests.get(f"{APIFY_API}/datasets/{dataset_id}/items",
+                         params={"format": "json", "clean": "true", "limit": 200},
+                         headers=headers, timeout=bounded(60, 15))
+    except requests.RequestException as ex:
+        raise RuntimeError("Apify dataset download failed: " + type(ex).__name__) from None
+    if d.status_code >= 400:
+        raise RuntimeError(f"Apify dataset download failed: HTTP {d.status_code}")
+    rows = d.json()
+    if not isinstance(rows, list):
+        raise RuntimeError("Apify returned an unexpected dataset format")
+    return rows
 
 
-def fetch_page(url) -> str:
-    r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"},
-                     timeout=bounded(30, 10))
-    if r.status_code >= 400:
-        raise RuntimeError(f"HTTP {r.status_code}")
-    return r.text
+def fetch_latest(cfg, state, now) -> list[dict]:
+    """Newest `latest_count` reels/videos of the page (newest first)."""
+    run_input = build_apify_input(cfg, state, now)
+    LOG.info("Apify input: %s", json.dumps(run_input, ensure_ascii=False))
+    rows = apify_fetch_rows(cfg, run_input)
+    videos = extract_videos(rows)
+    ok_rows = [r for r in rows if isinstance(r, dict) and not r.get("error")]
+    if rows and not ok_rows:
+        raise RuntimeError("Apify returned only error rows: " + redact(str(rows[0])[:200]))
+    if not rows and "onlyPostsNewerThan" not in run_input:
+        raise RuntimeError("Apify returned no posts at all (page unavailable / actor blocked?)")
+    LOG.info("Apify: %d post(s), %d reel/video(s)", len(ok_rows), len(videos))
+    return videos[: cfg["latest_count"]]
 
 
-def list_with_scraper(cfg):
-    """Method 2 (fallback): scrape video ids from public HTML / RSS. Returns (entries, errors)."""
-    ids, errors = [], []
-    for url in listing_urls(cfg):
-        try:
-            ids += scrape_ids(fetch_page(url))
-        except TimeBudgetExceeded:
-            raise
-        except Exception as ex:
-            errors.append(f"scrape {url}: {type(ex).__name__} {str(ex)[:60]}")
-    return [{"id": i, "webpage_url": FB_WATCH + i, "timestamp": None} for i in dict.fromkeys(ids)], errors
+# ---------------------------------------------------------------- download
+def probe_duration(src) -> float:
+    return float(cmd(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                      "-of", "default=noprint_wrappers=1:nokey=1", str(src)], timeout=45))
 
 
-def candidates(cfg) -> list[dict]:
-    """Newest-first candidates: yt-dlp first, HTML scraper as fallback, then manual_urls."""
-    method, errors, entries, used = cfg["listing_method"], [], [], ""
-    if method in ("auto", "ytdlp"):
-        entries, errs = list_with_ytdlp(cfg)
-        errors += errs
-        used = "yt-dlp"
-        if not entries and method == "auto":
-            LOG.warning("yt-dlp listing returned nothing; falling back to HTML scraper")
-    if not entries and method in ("auto", "scrape"):
-        entries, errs = list_with_scraper(cfg)
-        errors += errs
-        used = "html-scraper"
-    manual = [{"id": i, "webpage_url": FB_WATCH + i, "timestamp": None}
-              for u in cfg["manual_urls"] for i in scrape_ids(u)]
-    entries = dedupe(entries + manual)[: cfg["max_scan_items"]]
-    if not entries:
-        raise RuntimeError("No videos found (Facebook may show a login wall to this server). "
-                           "Details: " + " | ".join(errors or ["no listing urls"]) +
-                           ". Use listing_urls (RSS/bridge) or manual_urls in config.json.")
-    LOG.info("Listing via %s%s: %d candidates", used, " (+manual)" if manual else "", len(entries))
-    return entries
-
-
-def order_oldest_first(entries):
-    """Real timestamps if every entry has one; otherwise reverse the newest-first page order."""
-    if entries and all(e.get("timestamp") for e in entries):
-        return sorted(entries, key=lambda e: e["timestamp"])
-    return list(reversed(entries))
-
-
-# ---------------------------------------------------------------- yt-dlp
-def info_for(url):
-    bounded(45)
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True,
-            "socket_timeout": 25, "retries": 2}
-    with YoutubeDL(opts) as ydl:
-        return ydl.extract_info(url, download=False) or {}
-
-
-def download(url, folder, cfg):
-    """yt-dlp in a subprocess so the download can be killed when its time budget ends."""
-    h = int(cfg["max_download_height"])
-    cmd([sys.executable, "-m", "yt_dlp", "--quiet", "--no-warnings", "--no-progress",
-         "-f", f"bv*[height<={h}]+ba/b[height<={h}]/b", "--merge-output-format", "mp4",
-         "-o", str(folder / "input.%(ext)s"),
-         "--max-filesize", f"{int(cfg['max_source_mb'])}M",
-         "--socket-timeout", "30", "--retries", "3", "--fragment-retries", "3", url],
-        timeout=cfg["download_timeout_seconds"])
-    files = [f for f in folder.glob("input.*") if f.suffix not in (".part", ".ytdl") and f.stat().st_size > 0]
-    if not files:
-        raise RuntimeError("No source file downloaded (maybe larger than max_source_mb, or not public)")
-    return files[0]
-
-
-# ---------------------------------------------------------------- media
 def has_audio(src):
     out = cmd(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
                "stream=index", "-of", "csv=p=0", str(src)], timeout=45)
     return bool(out.strip())
 
 
-def probe_duration(src) -> float:
-    return float(cmd(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                      "-of", "default=noprint_wrappers=1:nokey=1", str(src)], timeout=45))
+def download_direct(url, folder, cfg):
+    """Plain HTTP download of a direct media URL (size/time capped)."""
+    limit = int(cfg["max_source_mb"]) * 1024 * 1024
+    end = time.time() + bounded(cfg["download_timeout_seconds"])
+    path = folder / "input.mp4"
+    with requests.get(url, headers={"User-Agent": UA}, stream=True, timeout=(10, 30)) as r:
+        if r.status_code >= 400:
+            raise RuntimeError(f"direct download HTTP {r.status_code}")
+        if int(r.headers.get("Content-Length") or 0) > limit:
+            raise RuntimeError("direct file larger than max_source_mb")
+        size = 0
+        with open(path, "wb") as f:
+            for chunk in r.iter_content(1 << 20):
+                size += len(chunk)
+                if size > limit or time.time() > end:
+                    raise RuntimeError("direct download too big / too slow")
+                f.write(chunk)
+    try:
+        probe_duration(path)                      # make sure it is really a video
+    except TimeBudgetExceeded:
+        raise
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise RuntimeError("direct download is not a playable video") from None
+    return path
 
 
-EMOJI_RE = re.compile("[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]")
+def download_ytdlp(url, folder, cfg):
+    """yt-dlp in a subprocess so the download can be killed when its time budget ends."""
+    h = int(cfg["max_download_height"])
+    args = [sys.executable, "-m", "yt_dlp", "--no-warnings", "--no-progress", "--no-playlist",
+            "-f", f"bv*[height<={h}]+ba/b[height<={h}]/b", "--merge-output-format", "mp4",
+            "-o", str(folder / "input.%(ext)s"),
+            "--max-filesize", f"{int(cfg['max_source_mb'])}M",
+            "--socket-timeout", "30", "--retries", "3", "--fragment-retries", "3"]
+    proxy = os.environ.get("YTDLP_PROXY", "").strip()
+    if proxy:
+        args += ["--proxy", proxy]
+    out = cmd(args + [url], timeout=cfg["download_timeout_seconds"], merge=True)
+    files = [f for f in folder.glob("input.*") if f.suffix not in (".part", ".ytdl") and f.stat().st_size > 0]
+    if not files:
+        if "larger than max-filesize" in out:
+            raise SkipItem("video larger than max_source_mb")
+        raise RuntimeError("No source file downloaded (blocked / not public?)")
+    return files[0]
+
+
+def download(item, folder, cfg):
+    """Direct URL from Apify first (if any), then yt-dlp."""
+    for u in item.get("direct_urls") or []:
+        try:
+            return download_direct(u, folder, cfg)
+        except TimeBudgetExceeded:
+            raise
+        except Exception as ex:
+            LOG.warning("direct download failed, trying yt-dlp: %s", redact(str(ex))[:150])
+    return download_ytdlp(item["url"], folder, cfg)
+
+
+# ---------------------------------------------------------------- caption (Arabic / French / English)
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\U000E0020-\U000E007F\u2600-\u27bf\u2b00-\u2bff"
+                      "\u231a-\u23ff\u20e3\ufe0e\ufe0f\u200d]")
+CONTROL_RE = re.compile("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]")
+URL_RE = re.compile(r"(?:https?://|www\.)\S+")
+AR_RE = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
+LATIN_RE = re.compile("[A-Za-z\u00c0-\u024f]")
+
+
+def clean_caption(text, limit) -> str:
+    text = URL_RE.sub("", text or "")
+    text = EMOJI_RE.sub("", CONTROL_RE.sub("", text))
+    text = re.sub(r"[ \t\u00a0\u202f]+", " ", text)
+    return text.strip()[: int(limit)]
+
+
+def is_rtl(par: str) -> bool:
+    ar, lat = len(AR_RE.findall(par)), len(LATIN_RE.findall(par))
+    return ar > 0 and ar >= lat
 
 
 def make_caption(text, out, cfg):
@@ -375,54 +536,61 @@ def make_caption(text, out, cfg):
     W, H = 1080, int(cfg["caption_panel_height"])
     image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    text = EMOJI_RE.sub("", text or "").strip()[: int(cfg["max_caption_chars"])]
+    text = clean_caption(text, cfg["max_caption_chars"])
     if not text:                      # no text -> fully transparent panel
         image.save(out)
         return
-    font = ImageFont.truetype(cfg["font_path"], int(cfg["caption_font_size"]))
+    # BASIC layout: Pillow must NOT run its own bidi/shaping (raqm), because arabic_reshaper + python-bidi
+    # already produced the final visual order. With raqm present the text would be reversed twice.
+    font = ImageFont.truetype(cfg["font_path"], int(cfg["caption_font_size"]),
+                              layout_engine=ImageFont.Layout.BASIC)
 
-    def shape(s):
-        return get_display(arabic_reshaper.reshape(s))
+    def shape(s, rtl):
+        return get_display(arabic_reshaper.reshape(s), base_dir="R" if rtl else "L")
 
-    def width(s):
-        return draw.textbbox((0, 0), shape(s), font=font)[2]
+    def width(s, rtl):
+        return draw.textbbox((0, 0), shape(s, rtl), font=font)[2]
 
     max_w = W - 120
-    lines = []
-    for para in text.splitlines() or [text]:
+    lines: list[tuple[str, bool]] = []
+    for para in [p for p in text.splitlines() if p.strip()] or [text]:
+        rtl = is_rtl(para)
         cur = ""
         for word in para.split():
-            while width(word) > max_w and len(word) > 1:      # very long word: hard split
+            while width(word, rtl) > max_w and len(word) > 1:      # very long word: hard split
                 k = len(word)
-                while k > 1 and width(word[:k]) > max_w:
+                while k > 1 and width(word[:k], rtl) > max_w:
                     k -= 1
                 if cur:
-                    lines.append(cur)
+                    lines.append((cur, rtl))
                     cur = ""
-                lines.append(word[:k])
+                lines.append((word[:k], rtl))
                 word = word[k:]
             candidate = (cur + " " + word).strip()
-            if width(candidate) > max_w and cur:
-                lines.append(cur)
+            if width(candidate, rtl) > max_w and cur:
+                lines.append((cur, rtl))
                 cur = word
             else:
                 cur = candidate
         if cur:
-            lines.append(cur)
+            lines.append((cur, rtl))
     max_lines = int(cfg["caption_max_lines"])
     if len(lines) > max_lines:
         lines = lines[:max_lines]
-        lines[-1] = lines[-1].rstrip() + " …"
+        last, rtl = lines[-1]
+        lines[-1] = (last.rstrip() + " …", rtl)
     lh = int(cfg["caption_line_height"])
     draw.rounded_rectangle((28, 20, W - 28, H - 20), radius=34, fill=(0, 0, 0, 168))
     y = max(35, (H - lh * len(lines)) // 2)
-    for line in lines:
-        draw.text((W - 60, y), shape(line), font=font, fill="white", anchor="ra",
+    for line, rtl in lines:
+        x, anchor = (W - 60, "ra") if rtl else (60, "la")
+        draw.text((x, y), shape(line, rtl), font=font, fill="white", anchor=anchor,
                   stroke_width=1, stroke_fill=(0, 0, 0, 255))
         y += lh
     image.save(out)
 
 
+# ---------------------------------------------------------------- render
 def build_filter(fw, fh, x, y, out_w, out_h, speed):
     fc = (
         # speed-up BEFORE split so background and foreground stay in sync; cap at 30 fps
@@ -536,8 +704,8 @@ def api_call(method, payload, cfg, upload=None):
     return data["idMessage"]
 
 
-def send_video(file, cfg, url):
-    caption = (cfg["video_caption_prefix"] + " " + url).strip()[:1024]
+def send_video(file, cfg, link):
+    caption = (cfg["video_caption_prefix"] + " " + link).strip()[:1024]
     if DRY:
         LOG.info("[dry-run] would send video %s (%.2f MB)", pathlib.Path(file).name,
                  pathlib.Path(file).stat().st_size / 1048576)
@@ -551,9 +719,21 @@ def send_text(text, cfg):
     if DRY:
         LOG.info("[dry-run] would send text (%d chars)", len(text))
         return "dry-run"
+    limit = cfg["max_whatsapp_text_chars"]
+    if len(text) > limit:
+        text = text[: limit - 2].rstrip() + " …"
     return api_call("sendMessage",
-                    {"chatId": normalize_chat(os.environ["WHATSAPP_PHONE"]),
-                     "message": text[: cfg["max_whatsapp_text_chars"]]}, cfg)
+                    {"chatId": normalize_chat(os.environ["WHATSAPP_PHONE"]), "message": text}, cfg)
+
+
+def notify(cfg, text) -> bool:
+    """Best-effort status message to the same WhatsApp chat. Never raises."""
+    try:
+        send_text(text, cfg)
+        return True
+    except Exception as ex:
+        LOG.warning("notification not sent: %s", redact(str(ex))[:150])
+        return False
 
 
 # ---------------------------------------------------------------- state
@@ -563,36 +743,53 @@ def persist(state):
 
 def load_state():
     state = load_json(STATE_FILE, {})
+    if not isinstance(state, dict):
+        raise RuntimeError("state file has an unexpected format")
     state.setdefault("items", {})
     state.setdefault("next_seq", 0)
+    state.setdefault("health", {"failures": 0, "alerted": False})
     return state
 
 
-def new_item(url):
-    return {"url": url, "video_sent": False, "text_sent": False, "status": "queued", "attempts": 0}
+def new_item(v, now, seq):
+    return {"url": v["download_url"], "link": v.get("url") or v["download_url"],
+            "text": (v.get("text") or "")[:4000], "direct_urls": v.get("direct_urls") or [],
+            "video_sent": False, "text_sent": False, "status": "queued", "attempts": 0,
+            "discovered_at": int(now), "seq": seq,
+            **({"published_at": int(v["ts"])} if v.get("ts") else {})}
+
+
+def finish(item, status):
+    item["status"] = status
+    item.pop("direct_urls", None)         # CDN links are long and expire: do not keep them
 
 
 def checkpoint(cfg, why):
-    """Push processed.json right after a successful send so a later crash cannot cause a resend."""
+    """Push the state branch right after a successful send so a later crash cannot cause a resend."""
     if DRY or not cfg["checkpoint_push"] or os.environ.get("GITHUB_ACTIONS") != "true":
         return
+    folder = STATE_FILE.parent
+    if not (folder / ".git").exists():
+        return
+
     def git(*a):
-        return subprocess.run(["git", *a], cwd=ROOT, text=True, capture_output=True, timeout=90)
+        return subprocess.run(["git", *a], cwd=folder, text=True, capture_output=True, timeout=90)
     try:
         git("add", STATE_FILE.name)
         if git("diff", "--cached", "--quiet").returncode == 0:
             return
         git("commit", "-m", "Checkpoint: " + why)
         for _ in range(2):
-            if git("pull", "--rebase", "--autostash").returncode == 0 and git("push").returncode == 0:
+            if git("push", "origin", "HEAD:state").returncode == 0:
                 return
+            git("pull", "--rebase", "--autostash", "origin", "state")
         LOG.warning("checkpoint push failed (the final save step will retry)")
     except Exception as ex:
         LOG.warning("checkpoint skipped: %s", type(ex).__name__)
 
 
 def prune_state(state, cfg, current_ids):
-    """Keep processed.json small: drop the oldest finished items that are no longer in the listing."""
+    """Keep the state file small: drop the oldest finished items that are not in the latest listing."""
     items = state["items"]
     excess = len(items) - cfg["state_max_items"]
     if excess <= 0:
@@ -604,26 +801,31 @@ def prune_state(state, cfg, current_ids):
     return min(excess, len(old))
 
 
-def plan_queue(state, entries, cfg, now=None):
-    """Register new videos as 'queued' (oldest first, so order is kept even when more videos
-    arrive than max_items_per_run) and return the keys to process now, in chronological order.
-    Failed items wait for an exponential backoff instead of blocking the videos behind them."""
-    now = now or time.time()
-    items = state["items"]
-    for e in order_oldest_first([e for e in entries if e["id"] not in items]):
-        it = new_item(e["webpage_url"])
-        it.update(discovered_at=int(now), seq=state["next_seq"])
-        if e.get("timestamp"):
-            it["published_at"] = int(e["timestamp"])
+def order_oldest_first(videos):
+    if videos and all(v.get("ts") for v in videos):
+        return sorted(videos, key=lambda v: v["ts"])
+    return list(reversed(videos))
+
+
+def register(state, videos, now) -> int:
+    """New videos become 'queued' (oldest first, so the chronological order is kept)."""
+    new = [v for v in videos if v["id"] not in state["items"]]
+    for v in order_oldest_first(new):
+        state["items"][v["id"]] = new_item(v, now, state["next_seq"])
         state["next_seq"] += 1
-        items[e["id"]] = it
+    return len(new)
+
+
+def due_keys(state, cfg, now=None):
+    """Unfinished items (new ones and earlier failures whose backoff has passed), oldest first."""
+    now = now or time.time()
     due = []
-    for key, it in items.items():
+    for key, it in state["items"].items():
         if it["status"] in TERMINAL:
             continue
         n = int(it.get("attempts", 0))
         if n >= cfg["max_attempts"]:
-            it["status"] = "gave_up"
+            finish(it, "gave_up")
             continue
         if n and now < it.get("last_attempt", 0) + cfg["retry_backoff_minutes"] * 60 * 2 ** (n - 1):
             continue
@@ -645,41 +847,30 @@ def resolve_ambiguous(item, cfg):
     item.pop("send_unknown", None)
 
 
-def skip(item, state, reason):
-    item["status"] = "skipped"
-    item["last_error"] = reason
-    persist(state)
-    LOG.info("skipped: %s", reason)
-
-
-def process_one(key, url, state, cfg):
-    item = state["items"].setdefault(key, new_item(url))
+def process_one(key, state, cfg):
+    item = state["items"][key]
     resolve_ambiguous(item, cfg)
     persist(state)
-    want_text = cfg["send_post_text"]
+    text = (item.get("text") or "").strip()
+    want_text = cfg["send_post_text"] and bool(text)
+    link = item.get("link") or item["url"]
     if item.get("video_sent") and (item.get("text_sent") or not want_text):
-        item["status"] = "done"
+        finish(item, "done")
         persist(state)
         return
-    info = info_for(url)
-    if not item.get("video_sent"):
-        if info.get("duration") and info["duration"] > cfg["max_source_seconds"]:
-            return skip(item, state, f"duration {int(info['duration'])}s > max_source_seconds")
-        ts = info.get("timestamp") or item.get("published_at")
-        if cfg["max_item_age_hours"] and ts and time.time() - ts > cfg["max_item_age_hours"] * 3600:
-            return skip(item, state, "older than max_item_age_hours")
-    text = (info.get("description") or info.get("title") or "").strip()
 
     if not item.get("video_sent"):          # video already sent -> never download/render/send again
-        with tempfile.TemporaryDirectory(prefix="fbmonitor-") as td:
+        with tempfile.TemporaryDirectory(prefix="fbbot-") as td:
             folder = pathlib.Path(td)
             item["status"] = "download_pending"; persist(state)
-            src = download(url, folder, cfg)
+            src = download(item, folder, cfg)
+            if probe_duration(src) > cfg["max_source_seconds"]:
+                raise SkipItem(f"video longer than max_source_seconds ({cfg['max_source_seconds']}s)")
             item["status"] = "render_pending"; persist(state)
             out = render(src, text, folder / "reel.mp4", cfg)
             item["status"] = "video_send_pending"; persist(state)
             try:
-                msgid = send_video(out, cfg, url)
+                msgid = send_video(out, cfg, link)
             except SendError as ex:
                 if not ex.definite:
                     item["send_unknown"] = "video"
@@ -688,10 +879,10 @@ def process_one(key, url, state, cfg):
             persist(state)
             checkpoint(cfg, "video sent " + key)
 
-    if want_text and text and not item.get("text_sent"):
+    if want_text and not item.get("text_sent"):
         item["status"] = "text_send_pending"; persist(state)
         try:
-            msgid = send_text(f"{cfg['text_message_header']}\n\n{text}\n\n{url}", cfg)
+            msgid = send_text(f"{cfg['text_message_header']}\n\n{text}\n\n{link}", cfg)
         except SendError as ex:
             if not ex.definite:
                 item["send_unknown"] = "text"
@@ -699,7 +890,7 @@ def process_one(key, url, state, cfg):
         item.update(text_sent=True, text_message_id=msgid, status="text_sent")
         persist(state)
         checkpoint(cfg, "text sent " + key)
-    item["status"] = "done"
+    finish(item, "done")
     item["completed_at"] = int(time.time())
     item.pop("last_error", None)
     persist(state)
@@ -713,324 +904,133 @@ def execute(state, cfg, keys):
             break
         item = state["items"][key]
         try:
-            process_one(key, item["url"], state, cfg)
-            LOG.info("Processed %s (%s)", key, state["items"][key]["status"])
+            process_one(key, state, cfg)
+            LOG.info("Processed %s (%s)", key, item["status"])
         except TimeBudgetExceeded as ex:       # not a failure: resume next run, no attempt counted
             item["status"] = "video_sent" if item.get("video_sent") else "queued"
             persist(state)
             LOG.warning("Time budget ended during %s: %s", key, ex)
             break
+        except SkipItem as ex:
+            finish(item, "skipped")
+            item["last_error"] = str(ex)
+            persist(state)
+            LOG.info("skipped %s: %s", key, ex)
         except Exception as ex:
             failures += 1
             item["attempts"] = int(item.get("attempts", 0)) + 1
-            item["status"] = "gave_up" if item["attempts"] >= cfg["max_attempts"] else "failed"
+            gave_up = item["attempts"] >= cfg["max_attempts"]
+            if gave_up:
+                finish(item, "gave_up")
+            else:
+                item["status"] = "failed"
             item["last_error"] = redact(ex)[:600]
             item["last_attempt"] = int(time.time())
             persist(state)
             LOG.error("Failed %s (attempt %d): %s", key, item["attempts"], item["last_error"])
+            if gave_up:
+                notify(cfg, f"⚠️ تعذّرت معالجة هذا الفيديو بعد {item['attempts']} محاولات وتم تجاهله:\n"
+                            f"{item.get('link') or item['url']}\n{item['last_error'][:200]}")
     return failures
 
 
-def bootstrap(state, entries, cfg):
-    """First run: remember what already exists instead of flooding WhatsApp with old videos.
-    Returns True when the run should stop here (baseline recorded, nothing to send)."""
-    if state.get("initialized"):
+# ---------------------------------------------------------------- health / alerts
+def record_result(state, cfg, ok, why="") -> bool:
+    """Count consecutive failed runs; send ONE WhatsApp alert at the threshold. True if alert fired."""
+    h = state.setdefault("health", {"failures": 0, "alerted": False})
+    if ok:
+        was_alerted = h.get("alerted")
+        h.update(failures=0, alerted=False)
+        h.pop("last_error", None)
+        if was_alerted:
+            notify(cfg, "✅ عاد البوت للعمل بشكل طبيعي.")
         return False
-    state["initialized"] = True
-    if not cfg["skip_existing_on_first_run"]:
-        return False
-    for e in order_oldest_first(entries):
-        it = new_item(e["webpage_url"])
-        it.update(status="baseline", seq=state["next_seq"])
-        state["next_seq"] += 1
-        state["items"].setdefault(e["id"], it)
+    h["failures"] = int(h.get("failures", 0)) + 1
+    h["last_error"] = why[:300]
+    if h["failures"] >= cfg["alert_after_failures"] and not h.get("alerted"):
+        sent = notify(cfg, f"⚠️ البوت فشل {h['failures']} مرات متتالية.\nآخر خطأ: {why[:300]}")
+        h["alerted"] = True if sent or DRY else False
+        return True
+    return False
+
+
+def heartbeat(state):
+    """Touch the state once a week so the repository stays 'active' and GitHub never disables the cron."""
+    y, w, _ = dt.date.today().isocalendar()
+    state["heartbeat"] = f"{y}-W{w:02d}"
+
+
+def run(cfg, now=None) -> int:
+    now = now or time.time()
+    state = load_state()
+    try:
+        videos = fetch_latest(cfg, state, now)
+    except TimeBudgetExceeded as ex:
+        LOG.warning("%s", ex)
+        return 0
+    except Exception as ex:
+        msg = redact(ex)[:300]
+        LOG.error("Apify step failed: %s", msg)
+        fired = record_result(state, cfg, False, msg)
+        heartbeat(state)
+        persist(state)
+        return 1 if fired else 0
+
+    state["last_success"] = int(now)
+    added = register(state, videos, now)
+    pruned = prune_state(state, cfg, {v["id"] for v in videos})
+    keys = due_keys(state, cfg, now)
     persist(state)
-    LOG.info("First run: %d existing videos recorded as baseline, nothing sent", len(entries))
-    return True
+    LOG.info("New videos: %d | queue this run: %d%s", added, len(keys),
+             f" | pruned {pruned}" if pruned else "")
+    if not keys:
+        LOG.info("Nothing new - stopping until the next scheduled run.")
+        record_result(state, cfg, True)
+        heartbeat(state)
+        persist(state)
+        return 0
+
+    failures = execute(state, cfg, keys)
+    last_err = next((state["items"][k].get("last_error", "") for k in reversed(keys)
+                     if state["items"][k]["status"] in ("failed", "gave_up")), "")
+    fired = record_result(state, cfg, failures < len(keys), last_err)
+    heartbeat(state)
+    persist(state)
+    if failures:
+        LOG.warning("%d item(s) failed; they are retried later (max %d attempts)", failures, cfg["max_attempts"])
+    return 1 if fired else 0
 
 
-def main():
+def main(argv=None) -> int:
     global DRY, DEADLINE, STATE_FILE
     parser = argparse.ArgumentParser()
-    parser.add_argument("--test", action="store_true", help="offline self-test, sends nothing")
+    parser.add_argument("--list", action="store_true", help="call Apify only and print the videos found")
     parser.add_argument("--dry-run", action="store_true",
-                        help="real listing/download/render, but sends nothing and keeps processed.json untouched")
-    args = parser.parse_args()
+                        help="full pipeline, sends nothing, real state untouched")
+    args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    if args.test:
-        self_test()
-        return
-    DEADLINE = time.time() + 1.0e9    # replaced right after the config is loaded
     cfg = get_cfg()
     DEADLINE = time.time() + cfg["run_deadline_minutes"] * 60
-    if "YOUR_PAGE" in cfg["facebook_page_url"]:
-        raise RuntimeError("config.json: replace YOUR_PAGE in facebook_page_url")
+    needed = ["APIFY_TOKEN"]
+    if not (args.list or args.dry_run):
+        needed += ["GREEN_API_URL", "GREEN_API_ID_INSTANCE", "GREEN_API_TOKEN", "WHATSAPP_PHONE"]
+    for env in needed:
+        if not os.environ.get(env, "").strip():
+            raise RuntimeError("Missing secret/env: " + env)
+    if args.list:
+        for v in fetch_latest(cfg, {}, time.time()):
+            when = dt.datetime.fromtimestamp(v["ts"], dt.timezone.utc).isoformat() if v["ts"] else "?"
+            print(f"{v['id']} | {when} | direct={len(v['direct_urls'])} | {v['url']}\n    {v['text'][:90]!r}")
+        return 0
     if args.dry_run:
         DRY = True
-        tmp = pathlib.Path(tempfile.mkdtemp(prefix="fbmonitor-dry-")) / "processed.json"
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix="fbbot-dry-")) / "processed.json"
         if STATE_FILE.exists():
             shutil.copy(STATE_FILE, tmp)
         STATE_FILE = tmp
         LOG.info("DRY RUN: nothing will be sent; state copy at %s", tmp)
-    else:
-        for env in ("GREEN_API_URL", "GREEN_API_ID_INSTANCE", "GREEN_API_TOKEN", "WHATSAPP_PHONE"):
-            if not os.environ.get(env):
-                raise RuntimeError("Missing secret/env: " + env)
-
-    state = load_state()
-    entries = candidates(cfg)                       # newest first
-    if bootstrap(state, entries, cfg):
-        return
-    pruned = prune_state(state, cfg, {e["id"] for e in entries})
-    keys = plan_queue(state, entries, cfg)
-    persist(state)
-    LOG.info("Queue this run: %d item(s)%s", len(keys), f"; pruned {pruned} old state items" if pruned else "")
-    failures = execute(state, cfg, keys)
-    if failures:
-        LOG.warning("%d item(s) failed; retried later with backoff (max %d attempts)", failures, cfg["max_attempts"])
-
-
-# ---------------------------------------------------------------- self-test (offline, sends nothing)
-def self_test():
-    global STATE_FILE, DRY, DEADLINE
-    g = globals()
-    saved = {n: g[n] for n in ("STATE_FILE", "DRY", "DEADLINE", "info_for", "download", "render",
-                               "send_video", "send_text", "checkpoint", "api_call",
-                               "list_with_ytdlp", "fetch_page", "time_left")}
-    ok = []
-
-    def check(name, cond):
-        if not cond:
-            raise AssertionError("FAILED: " + name)
-        ok.append(name)
-
-    try:
-        cfg = get_cfg()
-    except RuntimeError as ex:
-        if "facebook_page_url" in str(ex):          # template config still has no source set
-            cfg = {**DEFAULTS, "facebook_page_url": "https://www.facebook.com/x"}
-        else:
-            raise
-    cfg = {**cfg, "x264_preset": "veryfast", "facebook_page_url": "https://www.facebook.com/x",
-           "listing_urls": [], "manual_urls": [], "min_item_seconds": 1}
-    tmp = pathlib.Path(tempfile.mkdtemp(prefix="fbmonitor-test-"))
-    try:
-        # --- 1. config: validation + no dead settings
-        validate_cfg({**DEFAULTS, "facebook_page_url": "https://www.facebook.com/x"})
-        for bad in ({"speed": 9}, {"max_video_mb": 0}, {"listing_method": "x"}, {"max_attempts": "5"},
-                    {"min_item_seconds": 99999}, {"ambiguous_send_policy": "maybe"}):
-            try:
-                validate_cfg({**DEFAULTS, "facebook_page_url": "https://www.facebook.com/x", **bad})
-                check("invalid config rejected " + str(bad), False)
-            except RuntimeError:
-                pass
-        src_text = pathlib.Path(__file__).read_text(encoding="utf-8")
-        code = re.sub(r"# --- CONFIG-SCHEMA-BEGIN.*?# --- CONFIG-SCHEMA-END", "", src_text, flags=re.S)
-        dead = [k for k in DEFAULTS if not re.search(r'cfg\[["\']%s["\']\]' % k, code)]
-        check("every config key is used by the code (dead: %s)" % dead, not dead)
-        check("config.json has no unknown keys",
-              not (set(load_json(CFG_FILE, {})) - set(DEFAULTS)))
-
-        # --- 2. helpers
-        check("scrape_ids", scrape_ids('\\/reel\\/1234567890123 /videos/pg/9876543210123 watch/?v=1111111111')
-              == ["1234567890123", "9876543210123", "1111111111"])
-        os.environ["GREEN_API_TOKEN"] = "SECRETTOKEN123"
-        check("redact", "SECRETTOKEN123" not in redact("https://x/waInstance55/sendMessage/SECRETTOKEN123"))
-        os.environ.pop("GREEN_API_TOKEN")
-
-        # --- 3. listing: yt-dlp first, scraper fallback, manual urls
-        calls = []
-        g["list_with_ytdlp"] = lambda c: ([{"id": "111111111", "webpage_url": FB_WATCH + "111111111", "timestamp": None}], [])
-        g["fetch_page"] = lambda u: calls.append(u) or "/reel/222222222"
-        check("yt-dlp result used, scraper not called", [e["id"] for e in candidates(cfg)] == ["111111111"] and not calls)
-        g["list_with_ytdlp"] = lambda c: ([], ["boom"])
-        check("scraper fallback", [e["id"] for e in candidates(cfg)] == ["222222222"] and calls)
-        check("manual urls appended", [e["id"] for e in candidates({**cfg, "manual_urls": ["https://facebook.com/reel/333333333"]})]
-              == ["222222222", "333333333"])
-        g["fetch_page"] = lambda u: ""
-        try:
-            candidates(cfg)
-            check("empty listing raises", False)
-        except RuntimeError:
-            pass
-        calls.clear()
-        g["fetch_page"] = lambda u: calls.append(u) or "/reel/444444444"
-        try:
-            candidates({**cfg, "listing_method": "ytdlp"})
-            check("listing_method=ytdlp has no scraper fallback", False)
-        except RuntimeError:
-            check("listing_method=ytdlp has no scraper fallback", not calls)
-        check("listing_method=scrape skips yt-dlp",
-              [e["id"] for e in candidates({**cfg, "listing_method": "scrape"})] == ["444444444"])
-        st0 = {"items": {}, "next_seq": 0}
-        STATE_FILE = tmp / "boot.json"
-        ents = [{"id": "55555555" + str(i), "webpage_url": "u", "timestamp": None} for i in (3, 2, 1)]
-        check("first run: baseline, nothing queued", bootstrap(st0, ents, cfg) and
-              all(v["status"] == "baseline" for v in st0["items"].values()) and not plan_queue(st0, ents, cfg))
-        check("second run: only new video queued",
-              plan_queue(st0, [{"id": "555555559", "webpage_url": "u", "timestamp": None}] + ents, cfg) == ["555555559"])
-
-        # --- 4. queue: baseline, order, cap, backoff, gave_up, prune
-        entries = [{"id": str(i) * 9, "webpage_url": FB_WATCH + str(i) * 9, "timestamp": None} for i in (5, 4, 3, 2, 1)]
-        st = {"items": {}, "next_seq": 0}
-        keys = plan_queue(st, entries, {**cfg, "max_items_per_run": 2})
-        check("oldest first + per-run cap", keys == ["1" * 9, "2" * 9])
-        check("excess stays queued (not lost)", st["items"]["5" * 9]["status"] == "queued")
-        st["items"]["1" * 9].update(status="failed", attempts=1, last_attempt=1000)
-        keys = plan_queue(st, entries, {**cfg, "max_items_per_run": 2}, now=1000 + 60)
-        check("failed item waits for backoff, others proceed", keys == ["2" * 9, "3" * 9])
-        keys = plan_queue(st, entries, {**cfg, "max_items_per_run": 2}, now=1000 + 31 * 60)
-        check("failed item retried after backoff", keys[0] == "1" * 9)
-        st["items"]["1" * 9]["attempts"] = cfg["max_attempts"]
-        plan_queue(st, entries, cfg, now=10 ** 9)
-        check("max_attempts -> gave_up", st["items"]["1" * 9]["status"] == "gave_up")
-        ts_entries = [{"id": "a" * 0 + "11111111" + str(i), "webpage_url": "u", "timestamp": t} for i, t in ((1, 300), (2, 100), (3, 200))]
-        check("timestamps order", [e["timestamp"] for e in order_oldest_first(ts_entries)] == [100, 200, 300])
-        big = {"items": {str(i): {"status": "done", "seq": i} for i in range(10)}, "next_seq": 10}
-        check("prune keeps newest", prune_state(big, {**cfg, "state_max_items": 6}, set()) == 4 and "9" in big["items"] and "0" not in big["items"])
-
-        # --- 5. process_one with fake network / media / sending
-        STATE_FILE = tmp / "processed.json"
-        DRY = False
-        DEADLINE = None
-        counters = {"dl": 0, "vid": 0, "txt": 0}
-        mode = {"info": {"description": "نص تجريبي", "duration": 30, "timestamp": time.time()},
-                "vid_err": None, "txt_err": None}
-        fake_file = tmp / "x.mp4"
-        fake_file.write_bytes(b"0" * 100)
-        g["info_for"] = lambda u: dict(mode["info"])
-        g["download"] = lambda u, f, c: counters.__setitem__("dl", counters["dl"] + 1) or fake_file
-        g["render"] = lambda s, t, o, c: fake_file
-        g["checkpoint"] = lambda c, w: None
-
-        def fake_video(f, c, u):
-            if mode["vid_err"]:
-                raise mode["vid_err"]
-            counters["vid"] += 1
-            return "v%d" % counters["vid"]
-
-        def fake_text(t, c):
-            if mode["txt_err"]:
-                raise mode["txt_err"]
-            counters["txt"] += 1
-            return "t%d" % counters["txt"]
-        g["send_video"], g["send_text"] = fake_video, fake_text
-
-        def fresh(key="k1"):
-            s = {"items": {key: new_item("u")}, "next_seq": 1}
-            return s, s["items"][key]
-
-        s, it = fresh()
-        process_one("k1", "u", s, cfg)
-        check("normal flow done, 1 video + 1 text", it["status"] == "done" and counters["vid"] == 1 and counters["txt"] == 1)
-        process_one("k1", "u", s, cfg)
-        check("done item never resent", counters["vid"] == 1 and counters["txt"] == 1 and counters["dl"] == 1)
-
-        counters.update(dl=0, vid=0, txt=0)
-        s, it = fresh()
-        mode["txt_err"] = SendError("HTTP 400", True)
-        execute(s, cfg, ["k1"])
-        check("text failed after video: video flagged sent", it["video_sent"] and not it["text_sent"] and it["status"] == "failed")
-        mode["txt_err"] = None
-        it["last_attempt"] = 0
-        execute(s, cfg, ["k1"])
-        check("retry sends ONLY the text (no re-download, no resend)", counters == {"dl": 1, "vid": 1, "txt": 1} and it["status"] == "done")
-
-        counters.update(dl=0, vid=0, txt=0)
-        s, it = fresh()
-        mode["vid_err"] = SendError("timeout", False)            # outcome unknown
-        execute(s, cfg, ["k1"])
-        check("ambiguous video send recorded", it.get("send_unknown") == "video" and counters["vid"] == 0)
-        mode["vid_err"] = None
-        execute(s, cfg, ["k1"])
-        check("policy skip: no duplicate video", counters["vid"] == 0 and it["video_sent"] and it.get("video_assumed") and it["status"] == "done")
-        s, it = fresh()
-        mode["vid_err"] = SendError("timeout", False)
-        execute(s, cfg, ["k1"])
-        mode["vid_err"] = None
-        execute(s, {**cfg, "ambiguous_send_policy": "retry"}, ["k1"])
-        check("policy retry: video resent", counters["vid"] == 1 and it["status"] == "done")
-
-        counters.update(dl=0, vid=0, txt=0)
-        s, it = fresh()
-        it["status"] = "video_send_pending"                       # simulated crash mid-send
-        execute(s, cfg, ["k1"])
-        check("crash while pending treated as ambiguous", counters["vid"] == 0 and it["status"] == "done")
-
-        s, it = fresh()
-        mode["vid_err"] = SendError("HTTP 400", True)
-        execute(s, cfg, ["k1"])
-        check("definite failure: attempt counted, retried safely later", it["attempts"] == 1 and "send_unknown" not in it)
-        mode["vid_err"] = None
-
-        s, it = fresh()
-        g["render"] = lambda s_, t, o, c: (_ for _ in ()).throw(TimeBudgetExceeded("x"))
-        execute(s, cfg, ["k1"])
-        check("time budget: item stays queued, attempt NOT counted", it["status"] == "queued" and it["attempts"] == 0)
-        g["render"] = lambda s_, t, o, c: fake_file
-
-        s, it = fresh()
-        mode["info"] = {"description": "x", "duration": 9999}
-        execute(s, cfg, ["k1"])
-        check("too-long video skipped", it["status"] == "skipped")
-        s, it = fresh()
-        mode["info"] = {"description": "x", "duration": 10, "timestamp": time.time() - 10 * 3600}
-        execute(s, {**cfg, "max_item_age_hours": 2}, ["k1"])
-        check("stale video skipped (max_item_age_hours)", it["status"] == "skipped")
-        mode["info"] = {"description": "x", "duration": 10}
-
-        s, it = fresh()
-        DEADLINE = time.time() + 0.5
-        execute(s, {**cfg, "min_item_seconds": 5}, ["k1"])
-        check("no new item starts when budget < min_item_seconds", it["status"] == "queued")
-        DEADLINE = None
-
-        # --- 6. dry-run: real send functions, API must never be called
-        g["send_video"], g["send_text"] = saved["send_video"], saved["send_text"]
-        g["api_call"] = lambda *a, **k: (_ for _ in ()).throw(AssertionError("API called in dry-run"))
-        DRY = True
-        s, it = fresh()
-        process_one("k1", "u", s, cfg)
-        check("dry-run sends nothing", it["status"] == "done")
-        DRY = False
-        g["api_call"] = saved["api_call"]
-
-        # --- 7. real media pipeline (ffmpeg) incl. no-audio, empty text, size ladder
-        for name in ("render", "download", "info_for", "checkpoint"):
-            g[name] = saved[name]
-        def synth(path, audio=True, secs=4, noisy=False):
-            vf = "testsrc2=size=640x360:rate=24" + (",noise=alls=60:allf=t" if noisy else "")
-            a = ["-f", "lavfi", "-i", f"sine=frequency=440:duration={secs}"] if audio else []
-            cmd(["ffmpeg", "-y", "-f", "lavfi", "-i", vf, *a, "-t", str(secs), "-c:v", "libx264",
-                 *(["-c:a", "aac"] if audio else []), "-shortest", str(path)], timeout=120)
-
-        def probe(path):
-            v = cmd(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                     "-of", "csv=p=0", str(path)])
-            return v, has_audio(path), probe_duration(path)
-        a1 = tmp / "a1.mp4"; synth(a1)
-        o1 = render(a1, "اختبار عربي — Arabic test 😀", tmp / "o1.mp4", cfg)
-        (wh, aud, dur) = probe(o1)
-        check("render: 1080x1920, audio kept, sped up", wh == "1080,1920" and aud and 2.9 < dur < 3.5)
-        a2 = tmp / "a2.mp4"; synth(a2, audio=False)
-        o2 = render(a2, "", tmp / "o2.mp4", cfg)
-        (wh, aud, dur) = probe(o2)
-        check("render: no-audio source + empty text", wh == "1080,1920" and not aud)
-        a3 = tmp / "a3.mp4"; synth(a3, secs=3, noisy=True)
-        o3 = render(a3, "size test", tmp / "o3.mp4", {**cfg, "max_video_mb": 0.12, "crf_start": 28,
-                                                      "x264_preset": "ultrafast"})
-        check("size ladder fits tiny limit", o3.stat().st_size <= 0.12 * 1048576)
-
-        # --- 8. real download command line is accepted by yt-dlp (no network needed to parse flags)
-        try:
-            download("https://invalid.invalid/none", tmp, {**cfg, "download_timeout_seconds": 30})
-        except RuntimeError as ex:
-            check("yt-dlp CLI flags valid", "unrecognized arguments" not in str(ex) and "usage:" not in str(ex).lower())
-    finally:
-        g.update(saved)
-        shutil.rmtree(tmp, ignore_errors=True)
-    LOG.info("Self-test passed: %d checks", len(ok))
+    return run(cfg)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
