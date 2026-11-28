@@ -19,19 +19,16 @@
       "url": "https://www.facebook.com/reel/1459565516265810/",
       "link": "https://www.facebook.com/reel/1459565516265810/",
       "text": "المنتخب المغربي لقصار القامة تأهلو الفينال بسبع أهداف خيالية فالكأس العالم ❤️",
-      "direct_urls": [
-        "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNzdB1x2KbijAk_Q88Rq6PWbqJi3ioOxuVfDKli4Xbt4bGsdhvYVXnfwGrHY_Vvx9cHAZ4VT2PdsHSaZn3vu57Xp0_mWraIUdxr5DXlV9IkpQ.mp4?_nc_cat=100&_nc_sid=5e9851&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=c68ctBG69wEQ7kNvwEwXQVL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE0NjAxODM3OTYyOTY1NDYsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTg5LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=1abfa0c6137036b6&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9DNDA5OUZGMzk4MjM0RTg2ODkxMUFCRTY4MDNDRDdCMV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50Lzg2RDhBOUYxNkMxNTQzQTE4MDhDMTRGMTIxNjRBMjFFX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbEreGH8YGYBRUCKAJDMywXQGelT987ZFoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=iVB8qtPm8MI_yGNvkMaAFw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXgyF5Uu2IjyKgqJUaEG6Ud8H0keXyKzyBa4W7_gJj0-A&oe=6B0FF4C4&bitrate=1051543&tag=dash_h264-basic-gen2_720p",
-        "https://video-iad3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQOI32A-1iRrjTyHwxMS9vAonXebJ9LglmYR94sMQFGWGZhdZ_2WH_tXEsAK5WwnCUoFIKK5W0r-4xUH1_mjO5bEnxypGCwH-_ORD_prUQ.mp4?_nc_cat=100&_nc_sid=8bf8fe&_nc_ht=video-iad3-2.xx.fbcdn.net&_nc_ohc=As5behxwxi8Q7kNvwH9o_RL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTQ2MDE4Mzc5NjI5NjU0NiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODksInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=iVB8qtPm8MI_yGNvkMaAFw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U61u8FZrpvieKWB8Dc2WJZHt6EMOR6EkcFgz2KSnvQxPDEEJtDcRdqEwMh61nZ1asZpRnon_DJUc0Vjw-g33bsSVJC7xr6t-N8Xp8ADBr0Vv57ide8pBE_SJYu4&oh=00_AQVIreL-0mSelm-9imh8I6cvPAGxojw5kGxYNnucR1mvzQ&oe=6B1001F6&bitrate=282593&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1795826220,
       "seq": 1,
       "published_at": 1795814397,
       "video_message_id": "3EB01993AA88D73FC01142",
-      "text_message_id": "3EB005970C133F7CE0D6B1"
+      "text_message_id": "3EB005970C133F7CE0D6B1",
+      "completed_at": 1795826395
     },
     "1700616121550534": {
       "url": "https://www.facebook.com/reel/1700616121550534/",
@@ -41,13 +38,14 @@
         "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNoGD_HpqLR5-2fI_pKTSO3QUvdiLvthhYw4dNe-Mf87YwnQul5deakJN8vv38YMUzfWzoqsW5OjU6zZuoviigFjDhDcUSA2r58q4SLglRpBA.mp4?_nc_cat=111&_nc_sid=5e9851&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=fqyG8jCGRU0Q7kNvwEqtCW0&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExMzgwNDk1NjkwNzY2MzcsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTgyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=9b8b675c8bd1af16&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9BRDUzODkwNDUyMjQ0MUM0Qjk3QzJCOTEwM0Y2QzE0M19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzFGM0RERkUyRENEQTQxMzlCMjgwQ0FFNDc5QTJENTI1X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACa61umEmsOFBBUCKAJDMywXQGbZmZmZmZoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=s1zWeIYKAkVUxS00GeMkeQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=Uy1a_bbgt48EShNlyiVzeGXPKtZxOAWaloMVRTgYFybvD-xV_-xhUSPTm0aOzacZdRHO-N6BGKMqGxVg67RjGarq2jtX7EHzu8iCLrqYkKOenor-LEPSsJ2Y_lI&oh=00_AQXKUKMQKWsRT4WfWZpSm01VikKSYxcUlWcDIYg7Hj3p8Q&oe=6B100125&bitrate=1920033&tag=dash_h264-basic-gen2_720p",
         "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQNgqooLUJPUUcBxjBS4SVqu4uDZkXoVVfZTZw5XuG3xcqSqZAsM7hgvCnhdQsGM85aoiwyMJFxo7sPFvL0xTrQDTVheHR9P012AZ5_YzQ.mp4?_nc_cat=104&_nc_sid=8bf8fe&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=Iqx2Pe_ICH8Q7kNvwFKXaN2&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTEzODA0OTU2OTA3NjYzNywiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=s1zWeIYKAkVUxS00GeMkeQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U4t9lrpcv2dJfPxWB4cozvFimBN8Z1tYE76nClj9Tbws3v2lfT2jUtA3hQLdWvJdjUY5jOzKl0INp-g3Ad_12yUu2Zrx92TH6gKoplA_gVY61vbJniPk4e-ASHA&oh=00_AQXWDAEbM-EPEh9H0tLkmBWG_PICNR2IQb4RKmaaGNiCZQ&oe=6B0FFCA6&bitrate=372600&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1795826220,
       "seq": 2,
-      "published_at": 1795819757
+      "published_at": 1795819757,
+      "video_message_id": "3EB02580FE3991D8606803"
     }
   },
   "next_seq": 3,
