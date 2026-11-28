@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import hashlib
 import json
 import logging
@@ -71,18 +72,25 @@ DEFAULTS = {
     "max_source_mb": 300,
     "max_source_seconds": 300,
     "max_download_height": 1080,
-    "max_video_mb": 15,
-    "foreground_ratio": "4:5",
-    "speed": 1.34,
-    "x264_preset": "veryfast",
-    "crf_start": 23,
-    "audio_bitrate": "64k",
-    "caption_panel_height": 570,
-    "caption_font_size": 40,
-    "caption_line_height": 54,
-    "caption_max_lines": 9,
-    "max_caption_chars": 1200,
-    "font_path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "max_video_mb": 30,
+    "x264_preset": "medium",
+    "crf_start": 18,
+    "audio_bitrate": "128k",
+    "video_max_width": 940,
+    "video_max_height": 1240,
+    "video_center_y": 1060,
+    "video_border_px": 6,
+    "caption_gap_px": 10,
+    "accent_color": "#FFD400",
+    "caption_text_color": "#000000",
+    "caption_font_max": 88,
+    "caption_font_min": 36,
+    "caption_max_words": 0,
+    "bg_blur_radius": 7,
+    "bg_brightness": -0.15,
+    "max_caption_chars": 160,
+    "font_path": "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf",
+    "emoji_font_path": "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
     "send_post_text": True,
     "video_caption_prefix": "الفيديو المعالج:",
     "text_message_header": "النص الأصلي للمنشور:",
@@ -91,14 +99,13 @@ DEFAULTS = {
 POSITIVE = ("apify_results_limit", "apify_timeout_seconds", "latest_count", "max_items_per_run",
             "state_max_items", "max_attempts", "alert_after_failures", "run_deadline_minutes",
             "download_timeout_seconds", "ffmpeg_timeout", "api_timeout", "max_source_mb",
-            "max_source_seconds", "max_video_mb", "speed", "caption_panel_height",
-            "caption_font_size", "caption_line_height", "caption_max_lines", "max_caption_chars",
-            "max_whatsapp_text_chars")
+            "max_source_seconds", "max_video_mb", "video_max_width", "video_max_height",
+            "video_center_y", "caption_font_max", "caption_font_min", "bg_blur_radius",
+            "max_caption_chars", "max_whatsapp_text_chars")
 NON_NEGATIVE = ("apify_newer_than_hours", "apify_max_charge_usd", "retry_backoff_minutes",
-                "min_item_seconds")
+                "min_item_seconds", "video_border_px", "caption_gap_px", "caption_max_words")
 CHOICES = {
     "ambiguous_send_policy": ("skip", "retry"),
-    "foreground_ratio": ("4:5", "3:4"),
     "x264_preset": ("ultrafast", "superfast", "veryfast", "faster", "fast",
                     "medium", "slow", "slower", "veryslow"),
 }
@@ -142,8 +149,19 @@ def validate_cfg(cfg):
     for key, allowed in CHOICES.items():
         if cfg[key] not in allowed:
             raise RuntimeError(f"config.json: '{key}' must be one of {', '.join(allowed)}")
-    if not 1.0 <= cfg["speed"] <= 2.5:
-        raise RuntimeError("config.json: 'speed' must be between 1.0 and 2.5")
+    for key in ("accent_color", "caption_text_color"):
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", cfg[key]):
+            raise RuntimeError(f"config.json: '{key}' must look like #FFD400")
+    if cfg["caption_font_min"] > cfg["caption_font_max"]:
+        raise RuntimeError("config.json: caption_font_min must be <= caption_font_max")
+    if not (8 <= cfg["caption_font_min"] and cfg["caption_font_max"] <= 200):
+        raise RuntimeError("config.json: caption font sizes must be between 8 and 200")
+    if cfg["video_max_width"] + 2 * cfg["video_border_px"] > 1080 or cfg["video_max_height"] > 1500:
+        raise RuntimeError("config.json: video_max_width must fit 1080 px (incl. border) and video_max_height <= 1500")
+    if not 100 <= cfg["video_center_y"] <= 1820:
+        raise RuntimeError("config.json: video_center_y must be between 100 and 1820")
+    if not -1.0 <= cfg["bg_brightness"] <= 1.0 or cfg["bg_blur_radius"] > 60:
+        raise RuntimeError("config.json: bg_brightness must be in [-1, 1] and bg_blur_radius <= 60")
     if not 15 <= cfg["crf_start"] <= 35:
         raise RuntimeError("config.json: 'crf_start' must be between 15 and 35")
     if not 240 <= cfg["max_download_height"] <= 2160:
@@ -507,20 +525,42 @@ def download(item, folder, cfg):
     return download_ytdlp(item["url"], folder, cfg)
 
 
-# ---------------------------------------------------------------- caption (Arabic / French / English)
-EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\U000E0020-\U000E007F\u2600-\u27bf\u2b00-\u2bff"
-                      "\u231a-\u23ff\u20e3\ufe0e\ufe0f\u200d]")
-CONTROL_RE = re.compile("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]")
+# ---------------------------------------------------------------- caption (Arabic / French / English + emoji)
+try:
+    import emoji as _emoji
+except ImportError:                                          # emoji support degrades to "dropped"
+    _emoji = None
+
+PUA = 0x2460                 # circled digits (bidi class ON, never drawn) stand in for emoji while text is reordered
+MAX_EMOJI = 16
+MARGIN = 40                  # free space at both sides of the 1080 px canvas
+CONTROL_RE = re.compile("[\u200b\u200c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad\u2460-\u2473]")
+LEFTOVER_RE = re.compile("[\u200d\ufe0e\ufe0f\u20e3]")      # emoji glue left over after extraction
+FALLBACK_EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\U000E0020-\U000E007F\u2600-\u27bf\u2b00-\u2bff\u231a-\u23ff]")
+PUA_RE = re.compile("[\u2460-\u2473]")
 URL_RE = re.compile(r"(?:https?://|www\.)\S+")
 AR_RE = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
 LATIN_RE = re.compile("[A-Za-z\u00c0-\u024f]")
 
 
 def clean_caption(text, limit) -> str:
-    text = URL_RE.sub("", text or "")
-    text = EMOJI_RE.sub("", CONTROL_RE.sub("", text))
-    text = re.sub(r"[ \t\u00a0\u202f]+", " ", text)
-    return text.strip()[: int(limit)]
+    """Remove links/control marks and flatten whitespace. Emoji are KEPT here."""
+    text = CONTROL_RE.sub("", URL_RE.sub(" ", text or ""))
+    return re.sub(r"\s+", " ", text).strip()[: int(limit)].strip()
+
+
+def extract_emoji(text):
+    """'Salut 🎵' -> ('Salut \\u2460', ['🎵']). Exact emoji sequences (flags, skin tones, ZWJ) via `emoji`."""
+    found: list[str] = []
+    if _emoji is None:
+        return LEFTOVER_RE.sub("", FALLBACK_EMOJI_RE.sub("", text)), found
+
+    def repl(seq, _data):
+        if len(found) >= MAX_EMOJI:
+            return ""
+        found.append(seq)
+        return chr(PUA + len(found) - 1)
+    return LEFTOVER_RE.sub("", _emoji.replace_emoji(text, replace=repl)), found
 
 
 def is_rtl(par: str) -> bool:
@@ -528,84 +568,264 @@ def is_rtl(par: str) -> bool:
     return ar > 0 and ar >= lat
 
 
-def make_caption(text, out, cfg):
-    from PIL import Image, ImageDraw, ImageFont
+def hex_rgb(value: str):
+    v = value.lstrip("#")
+    return tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+
+
+@functools.lru_cache(maxsize=128)
+def emoji_bitmap(seq, font_path):
+    """Colour emoji as an RGBA image cropped to its pixels (Noto Color Emoji bitmap font), or None."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont, features
+        engine = ImageFont.Layout.RAQM if features.check("raqm") else ImageFont.Layout.BASIC
+        font = ImageFont.truetype(font_path, 109, layout_engine=engine)      # CBDT fonts only exist at 109
+        im = Image.new("RGBA", (400, 200), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((10, 10), seq, font=font, embedded_color=True)
+        box = im.getbbox()
+        return im.crop(box) if box else None
+    except Exception as ex:
+        LOG.warning("emoji font unusable (%s): emoji will be left out of the caption", type(ex).__name__)
+        return None
+
+
+def emoji_width(bitmaps, idx, size) -> int:
+    im = bitmaps[idx] if idx < len(bitmaps) else None
+    return 0 if im is None else max(1, int(im.width * (size * 1.05) / im.height))
+
+
+def visual_runs(s, rtl):
+    """Logical text -> [('t', text) | ('e', emoji_index)] in LEFT-TO-RIGHT drawing order."""
     import arabic_reshaper
     from bidi.algorithm import get_display
+    disp = get_display(arabic_reshaper.reshape(s), base_dir="R" if rtl else "L")
+    runs, buf = [], ""
+    for ch in disp:
+        if PUA <= ord(ch) < PUA + MAX_EMOJI:
+            if buf:
+                runs.append(("t", buf)); buf = ""
+            runs.append(("e", ord(ch) - PUA))
+        else:
+            buf += ch
+    if buf:
+        runs.append(("t", buf))
+    return runs
 
-    W, H = 1080, int(cfg["caption_panel_height"])
+
+def line_width(s, rtl, size, font, bitmaps) -> float:
+    return sum(font.getlength(v) if k == "t" else emoji_width(bitmaps, v, size) for k, v in visual_runs(s, rtl))
+
+
+def pad_x(size) -> int:
+    return round(size * 0.32)
+
+
+def best_split(tokens, rtl, size, font, bitmaps, max_w):
+    """Two lines with the most balanced widths that both fit (one line only for a single word)."""
+    def w(s):
+        return line_width(s, rtl, size, font, bitmaps)
+    if len(tokens) == 1:
+        return [tokens[0]] if w(tokens[0]) <= max_w else None
+    space = font.getlength(" ")
+    ws = [w(t) for t in tokens]
+    cands = sorted((max(sum(ws[:i]) + space * (i - 1), sum(ws[i:]) + space * (len(tokens) - i - 1)), i)
+                   for i in range(1, len(tokens)))
+    for _, i in cands[:3]:
+        l1, l2 = " ".join(tokens[:i]), " ".join(tokens[i:])
+        if w(l1) <= max_w and w(l2) <= max_w:
+            return [l1, l2]
+    return None
+
+
+OPENERS = {"\u00ab", "(", "[", "{", "\"", "\u201c", "\u00bf", "\u00a1"}
+CLOSERS = {"\u00bb", ")", "]", "}", "!", "?", ":", ";", "\u2026", "\u201d", "\u060c", "\u061b", "\u061f", "-", "\u2013", "\u2014"}
+
+
+def glue_punctuation(tokens):
+    """Opening marks stick to the NEXT word, closing/standalone marks to the PREVIOUS one, so a line
+    can never start with '!' or end with '«'."""
+    out: list[str] = []
+    carry = ""
+    for t in tokens:
+        if t in OPENERS:
+            carry += t + " "
+            continue
+        t, carry = carry + t, ""
+        if t in CLOSERS and out:
+            out[-1] += " " + t
+        else:
+            out.append(t)
+    if carry.strip():
+        if out:
+            out[-1] += " " + carry.strip()
+        else:
+            out.append(carry.strip())
+    return out
+
+
+def _ellipsize(token):
+    return token.rstrip(".,;:!?\u060c\u061b-") + "\u2026"
+
+
+def plan_caption(raw, cfg):
+    """Pure layout decision: font size + the two lines. None when there is no text."""
+    from PIL import ImageFont
+    text, emojis = extract_emoji(clean_caption(raw, cfg["max_caption_chars"]))
+    bitmaps = [emoji_bitmap(e, cfg["emoji_font_path"]) for e in emojis]
+    for i, bm in enumerate(bitmaps):
+        if bm is None:
+            text = text.replace(chr(PUA + i), "")
+    text = re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return None
+    rtl = is_rtl(PUA_RE.sub("", text))
+    tokens = glue_punctuation(text.split(" "))
+    limit_words = cfg["caption_max_words"]
+    if limit_words and len(tokens) > limit_words:
+        tokens = tokens[:limit_words]
+        tokens[-1] = _ellipsize(tokens[-1])
+    fonts: dict = {}
+
+    def font_for(size):
+        if size not in fonts:
+            # BASIC layout: Pillow must NOT run its own bidi/shaping (raqm). arabic_reshaper + python-bidi
+            # already produced the final visual order; with raqm the text would be reversed twice.
+            fonts[size] = ImageFont.truetype(cfg["font_path"], size, layout_engine=ImageFont.Layout.BASIC)
+        return fonts[size]
+
+    def max_w(size):
+        return 1080 - 2 * MARGIN - 2 * pad_x(size)
+
+    def done(size, lines):
+        return {"size": size, "lines": lines, "rtl": rtl, "bitmaps": bitmaps, "font": font_for(size)}
+
+    for size in range(int(cfg["caption_font_max"]), int(cfg["caption_font_min"]) - 1, -2):
+        lines = best_split(tokens, rtl, size, font_for(size), bitmaps, max_w(size))
+        if lines:
+            return done(size, lines)
+    size = int(cfg["caption_font_min"])                  # too long even at the smallest size: cut words
+    for k in range(len(tokens) - 1, 0, -1):
+        cut = tokens[:k]
+        cut[-1] = _ellipsize(cut[-1])
+        lines = best_split(cut, rtl, size, font_for(size), bitmaps, max_w(size))
+        if lines:
+            return done(size, lines)
+    word = tokens[0]
+    while len(word) > 1:                                 # one huge word: cut characters
+        word = word[:-1]
+        if line_width(_ellipsize(word), rtl, size, font_for(size), bitmaps) <= max_w(size):
+            break
+    return done(size, [_ellipsize(word)])
+
+
+def make_caption(raw, out, cfg) -> int:
+    """Draw the caption as a transparent PNG (width 1080). Every line gets its OWN opaque yellow box that
+    hugs the text, so there is no empty yellow area. Returns the PNG height (0 = no text, no file)."""
+    from PIL import Image, ImageDraw
+    plan = plan_caption(raw, cfg)
+    if plan is None:
+        return 0
+    size, font, rtl, bitmaps, lines = plan["size"], plan["font"], plan["rtl"], plan["bitmaps"], plan["lines"]
+    asc, desc = font.getmetrics()
+    pady = round(size * 0.05)
+    line_h = asc + desc + 2 * pady
+    W, H = 1080, line_h * len(lines)
     image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    text = clean_caption(text, cfg["max_caption_chars"])
-    if not text:                      # no text -> fully transparent panel
-        image.save(out)
-        return
-    # BASIC layout: Pillow must NOT run its own bidi/shaping (raqm), because arabic_reshaper + python-bidi
-    # already produced the final visual order. With raqm present the text would be reversed twice.
-    font = ImageFont.truetype(cfg["font_path"], int(cfg["caption_font_size"]),
-                              layout_engine=ImageFont.Layout.BASIC)
-
-    def shape(s, rtl):
-        return get_display(arabic_reshaper.reshape(s), base_dir="R" if rtl else "L")
-
-    def width(s, rtl):
-        return draw.textbbox((0, 0), shape(s, rtl), font=font)[2]
-
-    max_w = W - 120
-    lines: list[tuple[str, bool]] = []
-    for para in [p for p in text.splitlines() if p.strip()] or [text]:
-        rtl = is_rtl(para)
-        cur = ""
-        for word in para.split():
-            while width(word, rtl) > max_w and len(word) > 1:      # very long word: hard split
-                k = len(word)
-                while k > 1 and width(word[:k], rtl) > max_w:
-                    k -= 1
-                if cur:
-                    lines.append((cur, rtl))
-                    cur = ""
-                lines.append((word[:k], rtl))
-                word = word[k:]
-            candidate = (cur + " " + word).strip()
-            if width(candidate, rtl) > max_w and cur:
-                lines.append((cur, rtl))
-                cur = word
+    fill, ink = hex_rgb(cfg["accent_color"]) + (255,), hex_rgb(cfg["caption_text_color"]) + (255,)
+    radius, px, eh = round(size * 0.16), pad_x(size), round(size * 1.05)
+    for i, line in enumerate(lines):
+        runs = visual_runs(line, rtl)
+        width = line_width(line, rtl, size, font, bitmaps)
+        x0 = (W - width) / 2
+        top = i * line_h
+        if len(lines) == 1:
+            corners = (True, True, True, True)
+        else:
+            corners = (True, True, False, False) if i == 0 else (False, False, True, True)
+        draw.rounded_rectangle((round(x0 - px), top, round(x0 + width + px) - 1, top + line_h - 1),
+                               radius=radius, fill=fill, corners=corners)
+        x = x0
+        for kind, value in runs:
+            if kind == "t":
+                draw.text((x, top + pady + asc), value, font=font, fill=ink, anchor="ls")
+                x += font.getlength(value)
             else:
-                cur = candidate
-        if cur:
-            lines.append((cur, rtl))
-    max_lines = int(cfg["caption_max_lines"])
-    if len(lines) > max_lines:
-        lines = lines[:max_lines]
-        last, rtl = lines[-1]
-        lines[-1] = (last.rstrip() + " …", rtl)
-    lh = int(cfg["caption_line_height"])
-    draw.rounded_rectangle((28, 20, W - 28, H - 20), radius=34, fill=(0, 0, 0, 168))
-    y = max(35, (H - lh * len(lines)) // 2)
-    for line, rtl in lines:
-        x, anchor = (W - 60, "ra") if rtl else (60, "la")
-        draw.text((x, y), shape(line, rtl), font=font, fill="white", anchor=anchor,
-                  stroke_width=1, stroke_fill=(0, 0, 0, 255))
-        y += lh
+                bm = bitmaps[value] if value < len(bitmaps) else None
+                ew = emoji_width(bitmaps, value, size)
+                if bm is not None and ew:
+                    em = bm.resize((ew, eh), Image.LANCZOS)
+                    image.alpha_composite(em, (min(max(round(x), 0), W - ew), top + (line_h - eh) // 2))
+                x += ew
     image.save(out)
+    return H
 
 
-# ---------------------------------------------------------------- render
-def build_filter(fw, fh, x, y, out_w, out_h, speed):
+# ---------------------------------------------------------------- layout + render
+def effective_size(stream):
+    """Display size of a video stream (phone videos carry a rotation flag)."""
+    w, h = int(stream["width"]), int(stream["height"])
+    rot = 0
+    try:
+        rot = int(float((stream.get("tags") or {}).get("rotate") or 0))
+    except ValueError:
+        pass
+    for sd in stream.get("side_data_list") or []:
+        if "rotation" in sd:
+            try:
+                rot = int(float(sd["rotation"]))
+            except (TypeError, ValueError):
+                pass
+    return (h, w) if abs(rot) % 180 == 90 else (w, h)
+
+
+def probe_size(src):
+    out = cmd(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+               "stream=width,height:stream_tags=rotate:stream_side_data=rotation",
+               "-of", "json", str(src)], timeout=45)
+    streams = json.loads(out).get("streams") or []
+    if not streams:
+        raise RuntimeError("the file has no video stream")
+    return effective_size(streams[0])
+
+
+def layout(src_w, src_h, cap_h, cfg):
+    """Where everything goes on the 1080x1920 canvas (the video keeps its own aspect ratio)."""
+    s = min(cfg["video_max_width"] / src_w, cfg["video_max_height"] / src_h)
+    fw, fh = max(int(src_w * s) // 2 * 2, 2), max(int(src_h * s) // 2 * 2, 2)
+    b = int(cfg["video_border_px"])
+    tw, th = fw + 2 * b, fh + 2 * b
+    y = int(cfg["video_center_y"]) - th // 2
+    cap_y = y - int(cfg["caption_gap_px"]) - cap_h
+    if cap_h and cap_y < 20:                         # caption would leave the screen: push the group down
+        y += 20 - cap_y
+        cap_y = 20
+    y = min(y, 1900 - th)
+    if cap_h:
+        cap_y = min(cap_y, y - int(cfg["caption_gap_px"]) - cap_h)
+    return {"fw": fw, "fh": fh, "b": b, "x": ((1080 - tw) // 2) & ~1, "y": max(y, 0) & ~1,
+            "cap_y": max(cap_y, 0) & ~1}
+
+
+def build_filter(g, out_w, cfg, with_caption):
+    color = cfg["accent_color"].lstrip("#")
     fc = (
-        # speed-up BEFORE split so background and foreground stay in sync; cap at 30 fps
-        f"[0:v]setpts=PTS/{speed},fps=30,split=2[b0][f0];"
-        # blurred background made at low resolution (fast + compresses to almost nothing)
-        "[b0]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,"
-        "boxblur=10:3,eq=brightness=-0.18:saturation=0.75,scale=1080:1920:flags=bicubic[bg];"
-        f"[f0]scale={fw}:{fh}:force_original_aspect_ratio=decrease:flags=lanczos,"
-        f"pad={fw}:{fh}:(ow-iw)/2:(oh-ih)/2:black[fg];"
-        f"[bg][fg]overlay={x}:{y}:shortest=1[base];"
-        "[1:v]format=rgba[cap];"
-        "[base][cap]overlay=0:25:shortest=1,format=yuv420p"
+        "[0:v]setsar=1,fps=30,split=2[b0][f0];"
+        # background: same video, blurred a little (radius is relative to a 270x480 copy), slightly darker
+        f"[b0]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,"
+        f"boxblur={int(cfg['bg_blur_radius'])}:2,eq=brightness={cfg['bg_brightness']}:saturation=0.85,"
+        "scale=1080:1920:flags=bicubic[bg];"
+        # main video at its own aspect ratio with a yellow frame
+        f"[f0]scale={g['fw']}:{g['fh']}:flags=lanczos,setsar=1,"
+        f"pad={g['fw'] + 2 * g['b']}:{g['fh'] + 2 * g['b']}:{g['b']}:{g['b']}:color=0x{color}[fg];"
+        f"[bg][fg]overlay={g['x']}:{g['y']}:shortest=1[base];"
     )
+    if with_caption:
+        fc += f"[1:v]format=rgba[cap];[base][cap]overlay=0:{g['cap_y']}:shortest=1,format=yuv420p"
+    else:
+        fc += "[base]format=yuv420p"
     if out_w != 1080:
-        fc += f",scale={out_w}:{out_h}:flags=lanczos"
+        fc += f",scale={out_w}:{out_w * 16 // 9}:flags=lanczos"
     return fc + "[v]"
 
 
@@ -614,17 +834,15 @@ def parse_bitrate(value) -> int:
     return int(re.sub(r"\D", "", s) or 64) * (1000 if s.endswith("k") else 1)
 
 
-def encode(src, caption, out, cfg, audio, crf, out_w, vkbps, fw, fh, x, y):
-    speed = cfg["speed"]
-    out_h = out_w * 16 // 9
-    args = ["ffmpeg", "-y", "-i", str(src), "-loop", "1", "-i", str(caption),
-            "-filter_complex", build_filter(fw, fh, x, y, out_w, out_h, speed), "-map", "[v]"]
-    if audio:
-        args += ["-map", "0:a:0", "-filter:a", f"atempo={speed}"]
-    else:
-        args += ["-an"]
-    args += ["-c:v", "libx264", "-preset", cfg["x264_preset"],
-             "-crf", str(crf), "-maxrate", f"{vkbps}k", "-bufsize", f"{vkbps * 2}k",
+def encode(src, caption, out, cfg, audio, crf, out_w, vkbps, g):
+    with_caption = caption is not None
+    args = ["ffmpeg", "-y", "-i", str(src)]
+    if with_caption:
+        args += ["-loop", "1", "-i", str(caption)]
+    args += ["-filter_complex", build_filter(g, out_w, cfg, with_caption), "-map", "[v]"]
+    args += ["-map", "0:a:0"] if audio else ["-an"]
+    args += ["-c:v", "libx264", "-preset", cfg["x264_preset"], "-crf", str(crf),
+             "-maxrate", f"{vkbps}k", "-bufsize", f"{vkbps * 2}k",
              "-profile:v", "high", "-pix_fmt", "yuv420p"]
     if audio:
         args += ["-c:a", "aac", "-b:a", str(cfg["audio_bitrate"])]
@@ -638,22 +856,21 @@ def quality_ladder(cfg):
 
 
 def render(src, text, out, cfg):
-    """Render once from the ORIGINAL source (no generation loss). Highest quality that fits the
-    size limit: CRF crf_start capped by a bitrate computed from the duration; only if the file is
-    still too big, CRF is raised step by step and finally the size drops to 720x1280."""
-    fw, fh = (864, 1080) if cfg["foreground_ratio"] == "4:5" else (810, 1080)
-    x, y = (1080 - fw) // 2, 760
+    """Render once from the ORIGINAL source (no generation loss). Highest quality that fits the size
+    limit: CRF crf_start capped by a bitrate computed from the duration; only if the file is still too
+    big, CRF is raised step by step and finally the size drops to 720x1280."""
     caption = out.with_suffix(".png")
-    make_caption(text, caption, cfg)
     try:
+        cap_h = make_caption(text, caption, cfg)
+        g = layout(*probe_size(src), cap_h, cfg)
         audio = has_audio(src)
-        out_dur = max(probe_duration(src) / cfg["speed"], 0.5)
+        out_dur = max(probe_duration(src), 0.5)
         limit = int(float(cfg["max_video_mb"]) * 1024 * 1024)
         abr = parse_bitrate(cfg["audio_bitrate"]) if audio else 0
         vk = max(int((limit * 0.95 * 8 / out_dur - abr) * 0.97 / 1000), 100)
         for out_w, crf in quality_ladder(cfg):
             out.unlink(missing_ok=True)
-            encode(src, caption, out, cfg, audio, crf, out_w, vk, fw, fh, x, y)
+            encode(src, caption if cap_h else None, out, cfg, audio, crf, out_w, vk, g)
             size = out.stat().st_size if out.exists() else 0
             LOG.info("render %dp crf=%d -> %.2f MB (limit %.1f MB)", out_w * 16 // 9, crf,
                      size / 1048576, limit / 1048576)
