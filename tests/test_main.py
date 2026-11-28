@@ -31,6 +31,7 @@ class Base(unittest.TestCase):
         self.old = (m.STATE_FILE, m.DRY, m.DEADLINE)
         m.STATE_FILE, m.DRY, m.DEADLINE = self.tmp / "processed.json", False, None
         self.cfg = copy.deepcopy(CFG)
+        self.cfg["output_dir"] = str(self.tmp / "out")
 
     def tearDown(self):
         m.STATE_FILE, m.DRY, m.DEADLINE = self.old
@@ -43,7 +44,7 @@ class TestConfig(Base):
         self.assertTrue(cfg["facebook_page_url"].startswith("https://"))
 
     def test_invalid_values_rejected(self):
-        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"video_max_width": 1075}, {"max_video_mb": 0}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
+        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"video_max_width": 1075}, {"max_video_mb": 0}, {"large_video_action": "email"}, {"release_tag": "bad tag"}, {"x264_preset_long": "fastest"}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
                     {"ambiguous_send_policy": "maybe"}, {"apify_actor": "noslash"}, {"apify_results_limit": 500},
                     {"facebook_page_url": ""}, {"apify_extra_input": []}):
             with self.assertRaises(RuntimeError, msg=str(bad)):
@@ -227,16 +228,20 @@ class TestProcessing(Base):
     def setUp(self):
         super().setUp()
         self.f = self.tmp / "x.mp4"; self.f.write_bytes(b"0" * 100)
-        self.n = {"dl": 0, "vid": 0, "txt": 0, "note": []}
+        self.n = {"dl": 0, "vid": 0, "txt": 0, "note": [], "links": []}
         self.mode = {"vid": None, "txt": None, "dur": 30.0}
         p = [mock.patch.object(m, "download", lambda it, fo, c: self.n.__setitem__("dl", self.n["dl"] + 1) or self.f),
              mock.patch.object(m, "probe_duration", lambda s: self.mode["dur"]),
-             mock.patch.object(m, "render", lambda s, t, o, c: self.f),
+             mock.patch.object(m, "render", self.fake_render),
              mock.patch.object(m, "checkpoint", lambda c, w: None),
              mock.patch.object(m, "send_video", self.fake_video),
              mock.patch.object(m, "send_text", self.fake_text)]
         for x in p:
             x.start(); self.addCleanup(x.stop)
+
+    def fake_render(self, s, t, o, c, **k):
+        self.n.setdefault("renders", []).append(k.get("allow_oversize", False))
+        return self.f
 
     def fake_video(self, f, c, link):
         if self.mode["vid"]:
@@ -249,6 +254,8 @@ class TestProcessing(Base):
             raise self.mode["txt"]
         if t.startswith(("⚠️", "✅")):
             self.n["note"].append(t); return "n"
+        if "https://cdn.example/" in t:
+            self.n["links"].append(t); return "l"
         self.n["txt"] += 1
         return "t"
 
@@ -302,13 +309,89 @@ class TestProcessing(Base):
 
     def test_time_budget_is_not_a_failure(self):
         s, it = self.fresh()
-        with mock.patch.object(m, "render", lambda *a: (_ for _ in ()).throw(m.TimeBudgetExceeded("x"))):
+        with mock.patch.object(m, "render", lambda *a, **k: (_ for _ in ()).throw(m.TimeBudgetExceeded("x"))):
             m.execute(s, self.cfg, ["k1"])
         self.assertEqual((it["status"], it["attempts"]), ("queued", 0))
         s, it = self.fresh()
         m.DEADLINE = time.time() + 0.5
         m.execute(s, {**self.cfg, "min_item_seconds": 5}, ["k1"])
         self.assertEqual(it["status"], "queued")
+
+    def test_video_copy_and_text_are_saved_for_download(self):
+        s, it = self.fresh("Bonjour \u0645\u0631\u062d\u0628\u0627")
+        m.process_one("k1", s, self.cfg)
+        out = self.tmp / "out"
+        self.assertEqual(it["saved_as"], "k1.mp4")
+        self.assertEqual((out / "k1.mp4").read_bytes(), self.f.read_bytes())
+        txt = (out / "k1.txt").read_text(encoding="utf-8")
+        self.assertIn("https://f/1", txt); self.assertIn("Bonjour \u0645\u0631\u062d\u0628\u0627", txt)
+
+    def test_copy_is_saved_even_when_sending_fails_and_failures_never_break_the_run(self):
+        s, it = self.fresh()
+        self.mode["vid"] = m.SendError("HTTP 400", True)
+        m.execute(s, self.cfg, ["k1"])
+        self.assertTrue((self.tmp / "out" / "k1.mp4").exists())              # available to download anyway
+        s, it = self.fresh()
+        self.mode["vid"] = None
+        with mock.patch.object(m.shutil, "copy2", side_effect=OSError("disk full")):
+            m.process_one("k1", s, self.cfg)
+        self.assertEqual(it["status"], "done"); self.assertNotIn("saved_as", it)
+
+    def test_output_dir_empty_disables_saving(self):
+        s, it = self.fresh()
+        m.process_one("k1", s, {**self.cfg, "output_dir": ""})
+        self.assertFalse((self.tmp / "out").exists())
+
+    BIG = {"max_video_mb": 0.00005}            # 50 bytes -> the 100-byte test video counts as "too big"
+
+    def test_oversized_video_is_uploaded_and_only_a_link_is_sent(self):
+        s, it = self.fresh()
+        up = []
+        with mock.patch.object(m, "release_upload", lambda p, name, c: up.append(name) or "https://cdn.example/k1.mp4"):
+            m.process_one("k1", s, {**self.cfg, **self.BIG})
+        self.assertEqual(self.n["vid"], 0)                                   # no file sent to WhatsApp
+        self.assertEqual(up, ["k1.mp4"])
+        self.assertEqual(len(self.n["links"]), 1); self.assertIn("https://cdn.example/k1.mp4", self.n["links"][0])
+        self.assertEqual((it["status"], it["video_sent"], self.n["txt"]), ("done", True, 1))   # + the post text
+        self.assertEqual(self.n["renders"], [True])
+        self.assertFalse((self.tmp / "out" / "k1.mp4").exists())             # the release is the download
+
+    def test_link_send_retry_does_not_download_or_upload_again(self):
+        s, it = self.fresh()
+        up = []
+        self.mode["txt"] = m.SendError("HTTP 400", True)
+        with mock.patch.object(m, "release_upload", lambda p, name, c: up.append(name) or "https://cdn.example/k1.mp4"):
+            m.execute(s, {**self.cfg, **self.BIG}, ["k1"])
+            self.assertEqual((it["status"], it["video_url"]), ("failed", "https://cdn.example/k1.mp4"))
+            self.mode["txt"] = None
+            m.execute(s, {**self.cfg, **self.BIG}, ["k1"])
+        self.assertEqual((self.n["dl"], len(up), len(self.n["links"]), it["status"]), (1, 1, 1, "done"))
+
+    def test_upload_failure_falls_back_to_compressing(self):
+        s, it = self.fresh()
+        with mock.patch.object(m, "release_upload", side_effect=RuntimeError("no token")):
+            m.process_one("k1", s, {**self.cfg, **self.BIG})
+        self.assertEqual(self.n["renders"], [True, False])                   # second render must fit the limit
+        self.assertEqual((self.n["vid"], it["status"]), (1, "done"))
+
+    def test_compress_mode_never_uploads(self):
+        s, it = self.fresh()
+        with mock.patch.object(m, "release_upload", side_effect=AssertionError("uploaded")):
+            m.process_one("k1", s, {**self.cfg, "large_video_action": "compress", **self.BIG})
+        self.assertEqual((self.n["renders"], self.n["vid"]), ([False], 1))
+
+    def test_small_video_is_sent_as_a_file(self):
+        s, it = self.fresh()
+        with mock.patch.object(m, "release_upload", side_effect=AssertionError("uploaded")):
+            m.process_one("k1", s, self.cfg)
+        self.assertEqual((self.n["vid"], self.n["links"]), (1, []))
+
+    def test_ten_minute_videos_are_accepted_but_longer_ones_skipped(self):
+        self.assertEqual(self.cfg["max_source_seconds"], 600)
+        s, it = self.fresh(); self.mode["dur"] = 599
+        m.process_one("k1", s, self.cfg); self.assertEqual(it["status"], "done")
+        s, it = self.fresh(); self.mode["dur"] = 601
+        m.execute(s, self.cfg, ["k1"]); self.assertEqual(it["status"], "skipped")
 
     def test_too_long_video_skipped(self):
         s, it = self.fresh()
@@ -334,6 +417,66 @@ class TestDry(Base):
             self.assertEqual(m.send_video(f, self.cfg, 'https://f/1'), 'dry-run')
 
 
+class TestRelease(Base):
+    def setUp(self):
+        super().setUp()
+        self.f = self.tmp / "v.mp4"; self.f.write_bytes(b"0" * 1000)
+        self.env = mock.patch.dict(os.environ, {"GITHUB_TOKEN": "ghs_secret123", "GITHUB_REPOSITORY": "me/repo"})
+        self.env.start()
+        self.calls = []
+        self.release_exists = False
+        old = "2020-01-01T00:00:00Z"
+        new = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self.assets = [{"id": 1, "name": "k1.mp4", "created_at": new}, {"id": 2, "name": "old.mp4", "created_at": old},
+                       {"id": 3, "name": "fresh.mp4", "created_at": new}]
+
+        def request(method, url, **kw):
+            self.calls.append((method, url, kw))
+            if method == "GET" and url.endswith("/releases/tags/videos"):
+                return FakeResp(200 if self.release_exists else 404, {"id": 9}, "nf")
+            if method == "POST" and url.endswith("/repos/me/repo/releases"):
+                return FakeResp(201, {"id": 9})
+            if method == "GET" and url.endswith("/releases/9/assets"):
+                return FakeResp(200, list(self.assets))
+            if method == "DELETE":
+                self.assets = [a for a in self.assets if f"/assets/{a['id']}" not in url]
+                return FakeResp(204, None)
+            if method == "POST" and "uploads.github.com" in url:
+                return FakeResp(201, {"browser_download_url": f"https://github.com/me/repo/releases/download/videos/{kw['params']['name']}"})
+            return FakeResp(500, None, "unexpected " + method + url)
+        p = mock.patch.object(m.requests, "request", request); p.start()
+        self.addCleanup(p.stop); self.addCleanup(self.env.stop)
+
+    def test_upload_creates_release_replaces_same_name_and_cleans_old_assets(self):
+        url = m.release_upload(self.f, "k1.mp4", self.cfg)
+        self.assertEqual(url, "https://github.com/me/repo/releases/download/videos/k1.mp4")
+        methods = [(c[0], c[1].split("repos/me/repo")[-1]) for c in self.calls]
+        self.assertIn(("POST", "/releases"), methods)                         # created because it was missing
+        self.assertIn(("DELETE", "/releases/assets/1"), methods)             # same name replaced
+        self.assertIn(("DELETE", "/releases/assets/2"), methods)             # older than release_keep_days
+        self.assertNotIn(("DELETE", "/releases/assets/3"), methods)          # recent asset kept
+        up = [c for c in self.calls if c[0] == "POST" and "uploads.github.com" in c[1]][0]
+        self.assertEqual(up[2]["headers"]["Content-Type"], "video/mp4")
+        self.assertEqual(up[2]["headers"]["Authorization"], "Bearer ghs_secret123")
+
+    def test_existing_release_is_reused(self):
+        self.release_exists = True
+        m.release_upload(self.f, "x.mp4", self.cfg)
+        self.assertFalse(any(c[0] == "POST" and c[1].endswith("/releases") for c in self.calls))
+
+    def test_missing_token_and_api_errors(self):
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": ""}), self.assertRaises(RuntimeError):
+            m.release_upload(self.f, "x.mp4", self.cfg)
+        with mock.patch.object(m.requests, "request", lambda *a, **k: FakeResp(403, None, "rate limited ghs_secret123")), \
+                self.assertRaises(RuntimeError) as cm:
+            m.release_upload(self.f, "x.mp4", self.cfg)
+        self.assertIn("403", str(cm.exception))
+
+    def test_cleanup_can_be_disabled(self):
+        m.release_upload(self.f, "x.mp4", {**self.cfg, "release_keep_days": 0})
+        self.assertFalse(any(c[0] == "DELETE" and c[1].endswith("/assets/2") for c in self.calls))
+
+
 class TestHealth(Base):
     def test_alert_once_then_recovery(self):
         sent = []
@@ -356,7 +499,7 @@ class TestRun(Base):
         ps = [mock.patch.object(m, "apify_fetch_rows", lambda c, i: self.rows),
               mock.patch.object(m, "download", lambda it, fo, c: f),
               mock.patch.object(m, "probe_duration", lambda s: 20.0),
-              mock.patch.object(m, "render", lambda s, t, o, c: f),
+              mock.patch.object(m, "render", lambda s, t, o, c, **k: f),
               mock.patch.object(m, "checkpoint", lambda c, w: None),
               mock.patch.object(m, "send_video", lambda fl, c, link: self.sent["vid"].append(link) or "v"),
               mock.patch.object(m, "send_text", lambda t, c: self.sent["txt"].append(t) or "t")]
@@ -561,6 +704,54 @@ class TestMedia(Base):
         self.assertEqual(m.effective_size({"width": 1920, "height": 1080, "side_data_list": [{"rotation": -90}]}), (1080, 1920))
         self.assertEqual(m.effective_size({"width": 1920, "height": 1080, "tags": {"rotate": "90"}}), (1080, 1920))
         self.assertEqual(m.effective_size({"width": 720, "height": 1280}), (720, 1280))
+
+    def test_first_attempt_is_plain_crf_without_bitrate_cap(self):
+        a = self.tmp / "a.mp4"; self.synth(a)
+        calls = []
+        real = m.encode
+        def spy(src, caption, out, cfg, audio, crf, out_w, vkbps, g, **kw):
+            calls.append((crf, out_w, vkbps))
+            return real(src, caption, out, cfg, audio, crf, out_w, vkbps, g, **kw)
+        with mock.patch.object(m, "encode", spy):
+            m.render(a, "test", self.tmp / "o.mp4", self.cfg)
+        self.assertEqual(calls, [(self.cfg["crf_start"], 1080, None)])         # one pass, no cap
+
+    def test_cap_only_appears_when_file_exceeds_limit(self):
+        a = self.tmp / "a.mp4"; self.synth(a, secs=3, noisy=True)
+        calls = []
+        real = m.encode
+        def spy(src, caption, out, cfg, audio, crf, out_w, vkbps, g, **kw):
+            calls.append(vkbps)
+            return real(src, caption, out, cfg, audio, crf, out_w, vkbps, g, **kw)
+        with mock.patch.object(m, "encode", spy):
+            o = m.render(a, "x", self.tmp / "o.mp4", {**self.cfg, "max_video_mb": 0.15})
+        self.assertIsNone(calls[0]); self.assertTrue(all(c for c in calls[1:]) and len(calls) > 1)
+        self.assertLessEqual(o.stat().st_size, 0.15 * 1048576)
+
+    def test_oversize_is_returned_untouched_when_a_link_will_be_sent(self):
+        a = self.tmp / "a.mp4"; self.synth(a, secs=3, noisy=True)
+        calls = []
+        real = m.encode
+        def spy(*args, **kw):
+            calls.append(args[7])
+            return real(*args, **kw)
+        with mock.patch.object(m, "encode", spy):
+            o = m.render(a, "x", self.tmp / "o.mp4", {**self.cfg, "max_video_mb": 0.1}, allow_oversize=True)
+        self.assertEqual(calls, [None])                                      # one pure-CRF pass, not shrunk
+        self.assertGreater(o.stat().st_size, 0.1 * 1e6)
+
+    def test_long_videos_use_the_faster_preset(self):
+        a = self.tmp / "a.mp4"; self.synth(a, secs=3)
+        seen = []
+        real = m.encode
+        def spy(*args, **kw):
+            seen.append(kw.get("preset"))
+            return real(*args, **kw)
+        with mock.patch.object(m, "encode", spy):
+            m.render(a, "x", self.tmp / "o1.mp4", {**self.cfg, "long_video_seconds": 100, "x264_preset": "ultrafast"})
+            m.render(a, "x", self.tmp / "o2.mp4", {**self.cfg, "long_video_seconds": 1, "x264_preset": "ultrafast",
+                                                    "x264_preset_long": "superfast"})
+        self.assertEqual(seen, ["ultrafast", "superfast"])
 
     def test_render_without_text_or_audio_and_size_cap(self):
         a2 = self.tmp / "a2.mp4"; self.synth(a2, audio=False)
