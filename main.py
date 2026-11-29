@@ -9,6 +9,8 @@ Modes:
   python main.py             normal run
   python main.py --list      call Apify only and print the videos it found (no download/send)
   python main.py --dry-run   full pipeline but nothing is sent and the real state is untouched
+  python main.py --urls "<facebook link> ..." [--text "..."] [--force]
+                             manual run: only these links (no Apify); same as the workflow inputs
 Tests: python -m unittest discover -s tests -v
 """
 from __future__ import annotations
@@ -22,6 +24,7 @@ import logging
 import math
 import os
 import pathlib
+import random
 import re
 import shutil
 import subprocess
@@ -44,6 +47,7 @@ SECRET_ENV = ("APIFY_TOKEN", "GREEN_API_TOKEN", "GREEN_API_ID_INSTANCE", "WHATSA
               "GREEN_API_URL", "GREEN_API_MEDIA_URL", "YTDLP_PROXY")
 TERMINAL = {"done", "skipped", "gave_up"}
 DRY = False                      # --dry-run: never call the WhatsApp API
+RNG = random.Random()            # random picks (assets, music start, default title); tests replace it
 DEADLINE: float | None = None    # absolute time.time() after which no new work may start
 
 
@@ -58,6 +62,7 @@ DEFAULTS = {
     "apify_extra_input": {},
     "latest_count": 3,
     "max_items_per_run": 3,
+    "manual_max_urls": 5,
     "state_max_items": 500,
     "max_attempts": 5,
     "retry_backoff_minutes": 60,
@@ -81,19 +86,31 @@ DEFAULTS = {
     "x264_preset_long": "veryfast",
     "long_video_seconds": 120,
     "crf_start": 18,
-    "audio_bitrate": "128k",
-    "video_max_width": 940,
-    "video_max_height": 1240,
-    "video_center_y": 1060,
-    "video_border_px": 6,
-    "caption_gap_px": 10,
-    "accent_color": "#FFD400",
-    "caption_text_color": "#000000",
-    "caption_font_max": 88,
-    "caption_font_min": 36,
-    "caption_max_words": 0,
+    "audio_bitrate": "192k",
+    "assets_dir": "assets",
+    "music_volume": 1.0,
+    "music_random_start": True,
+    "cover_seconds": 0.07,
+    "embed_cover_tag": True,
+    "box_width": 950,
+    "frame_px": 6,
+    "frame_color": "#FFD400",
+    "box_gap": 10,
+    "stack_top_y": 350,
+    "top_box_height": 250,
+    "title_box_height": 180,
+    "main_box_size": 950,
+    "square_tolerance": 0.12,
+    "detect_black_bars": True,
     "bg_blur_radius": 7,
     "bg_brightness": -0.15,
+    "accent_color": "#FFD400",
+    "caption_text_color": "#000000",
+    "default_titles": ["تفرج تاللخر غيهرب ليك 😂😂", "شي نهار غيهرب ليا مع هادو 😂😂", "تفرج تاللخر 😱😂"],
+    "title_one_line_max_words": 7,
+    "caption_font_max": 96,
+    "caption_font_min": 34,
+    "caption_max_words": 0,
     "max_caption_chars": 160,
     "font_path": "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf",
     "emoji_font_path": "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
@@ -104,20 +121,20 @@ DEFAULTS = {
     "max_whatsapp_text_chars": 4000,
 }
 POSITIVE = ("apify_results_limit", "apify_timeout_seconds", "latest_count", "max_items_per_run",
-            "state_max_items", "max_attempts", "alert_after_failures", "run_deadline_minutes",
-            "download_timeout_seconds", "ffmpeg_timeout", "api_timeout", "max_source_mb",
-            "max_source_seconds", "max_video_mb", "video_max_width", "video_max_height",
-            "video_center_y", "caption_font_max", "caption_font_min", "bg_blur_radius",
-            "max_caption_chars", "max_whatsapp_text_chars", "long_video_seconds")
+            "manual_max_urls", "state_max_items", "max_attempts", "alert_after_failures",
+            "run_deadline_minutes", "download_timeout_seconds", "ffmpeg_timeout", "api_timeout",
+            "max_source_mb", "max_source_seconds", "max_video_mb", "long_video_seconds", "box_width",
+            "top_box_height", "title_box_height", "main_box_size", "bg_blur_radius",
+            "title_one_line_max_words", "caption_font_max", "caption_font_min", "max_caption_chars",
+            "max_whatsapp_text_chars")
 NON_NEGATIVE = ("apify_newer_than_hours", "apify_max_charge_usd", "retry_backoff_minutes",
-                "min_item_seconds", "video_border_px", "caption_gap_px", "caption_max_words",
-                "release_keep_days")
+                "min_item_seconds", "release_keep_days", "music_volume", "cover_seconds", "frame_px",
+                "box_gap", "stack_top_y", "square_tolerance", "caption_max_words")
+PRESETS = ("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow")
 CHOICES = {
     "ambiguous_send_policy": ("skip", "retry"),
-    "x264_preset": ("ultrafast", "superfast", "veryfast", "faster", "fast",
-                    "medium", "slow", "slower", "veryslow"),
-    "x264_preset_long": ("ultrafast", "superfast", "veryfast", "faster", "fast",
-                         "medium", "slow", "slower", "veryslow"),
+    "x264_preset": PRESETS,
+    "x264_preset_long": PRESETS,
     "large_video_action": ("link", "compress"),
 }
 # --- CONFIG-SCHEMA-END
@@ -160,17 +177,27 @@ def validate_cfg(cfg):
     for key, allowed in CHOICES.items():
         if cfg[key] not in allowed:
             raise RuntimeError(f"config.json: '{key}' must be one of {', '.join(allowed)}")
-    for key in ("accent_color", "caption_text_color"):
+    for key in ("accent_color", "caption_text_color", "frame_color"):
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", cfg[key]):
             raise RuntimeError(f"config.json: '{key}' must look like #FFD400")
+    titles = cfg["default_titles"]
+    if not titles or not all(isinstance(t, str) and t.strip() for t in titles):
+        raise RuntimeError("config.json: 'default_titles' must be a non-empty list of non-empty texts")
     if cfg["caption_font_min"] > cfg["caption_font_max"]:
         raise RuntimeError("config.json: caption_font_min must be <= caption_font_max")
     if not (8 <= cfg["caption_font_min"] and cfg["caption_font_max"] <= 200):
         raise RuntimeError("config.json: caption font sizes must be between 8 and 200")
-    if cfg["video_max_width"] + 2 * cfg["video_border_px"] > 1080 or cfg["video_max_height"] > 1500:
-        raise RuntimeError("config.json: video_max_width must fit 1080 px (incl. border) and video_max_height <= 1500")
-    if not 100 <= cfg["video_center_y"] <= 1820:
-        raise RuntimeError("config.json: video_center_y must be between 100 and 1820")
+    if cfg["title_box_height"] < 2.6 * cfg["caption_font_min"]:
+        raise RuntimeError("config.json: title_box_height is too small for two lines at caption_font_min")
+    if cfg["box_width"] > 1080 or cfg["frame_px"] * 2 >= min(cfg["box_width"], cfg["top_box_height"], cfg["main_box_size"]):
+        raise RuntimeError("config.json: box_width must be <= 1080 and frame_px smaller than the boxes")
+    if cfg["stack_top_y"] + cfg["top_box_height"] + cfg["title_box_height"] + cfg["main_box_size"] \
+            + 2 * cfg["box_gap"] > 1900:
+        raise RuntimeError("config.json: the three boxes do not fit on the 1920 px canvas (lower stack_top_y or the heights)")
+    if cfg["main_box_size"] > cfg["box_width"] + 2 or cfg["cover_seconds"] > 2 or cfg["music_volume"] > 4:
+        raise RuntimeError("config.json: main_box_size must be <= box_width, cover_seconds <= 2, music_volume <= 4")
+    if cfg["square_tolerance"] > 1:
+        raise RuntimeError("config.json: square_tolerance must be between 0 and 1")
     if not -1.0 <= cfg["bg_brightness"] <= 1.0 or cfg["bg_blur_radius"] > 60:
         raise RuntimeError("config.json: bg_brightness must be in [-1, 1] and bg_blur_radius <= 60")
     if not 15 <= cfg["crf_start"] <= 35:
@@ -680,10 +707,38 @@ def _ellipsize(token):
     return token.rstrip(".,;:!?\u060c\u061b-") + "\u2026"
 
 
+def line_height(font, size) -> int:
+    asc, desc = font.getmetrics()
+    return asc + desc + 2 * round(size * 0.05)
+
+
+_RAQM_CHECKED = False
+
+
+def warn_if_flags_may_break(cfg):
+    """Flags / joined emoji need Pillow's raqm layout; say so in the log when it is missing."""
+    global _RAQM_CHECKED
+    if _RAQM_CHECKED:
+        return
+    _RAQM_CHECKED = True
+    try:
+        from PIL import features
+        if pathlib.Path(cfg["emoji_font_path"]).exists() and not features.check("raqm"):
+            LOG.warning("Pillow has no raqm support: flag emoji (e.g. the Moroccan flag) and joined emoji will be "
+                        "drawn as separate symbols. Install the system package libfribidi0.")
+    except Exception:
+        pass
+
+
 def plan_caption(raw, cfg):
-    """Pure layout decision: font size + the two lines. None when there is no text."""
+    """Pure layout decision for the title box (box_width x title_box_height): font size + lines.
+    Up to `title_one_line_max_words` words -> ONE line at the biggest size that fits; more words -> TWO
+    balanced lines, the font shrinking with the length. Too long even at the smallest size -> cut with '…'.
+    None when there is no text."""
     from PIL import ImageFont
     text, emojis = extract_emoji(clean_caption(raw, cfg["max_caption_chars"]))
+    if emojis:
+        warn_if_flags_may_break(cfg)
     bitmaps = [emoji_bitmap(e, cfg["emoji_font_path"]) for e in emojis]
     for i, bm in enumerate(bitmaps):
         if bm is None:
@@ -692,11 +747,14 @@ def plan_caption(raw, cfg):
     if not text:
         return None
     rtl = is_rtl(PUA_RE.sub("", text))
-    tokens = glue_punctuation(text.split(" "))
+    words = text.split(" ")
+    tokens = glue_punctuation(words)
     limit_words = cfg["caption_max_words"]
+    n_words = len(words)
     if limit_words and len(tokens) > limit_words:
         tokens = tokens[:limit_words]
         tokens[-1] = _ellipsize(tokens[-1])
+        n_words = min(n_words, limit_words)
     fonts: dict = {}
 
     def font_for(size):
@@ -707,15 +765,27 @@ def plan_caption(raw, cfg):
         return fonts[size]
 
     def max_w(size):
-        return 1080 - 2 * MARGIN - 2 * pad_x(size)
+        return cfg["box_width"] - 2 * pad_x(size)
 
     def done(size, lines):
         return {"size": size, "lines": lines, "rtl": rtl, "bitmaps": bitmaps, "font": font_for(size)}
 
-    for size in range(int(cfg["caption_font_max"]), int(cfg["caption_font_min"]) - 1, -2):
-        lines = best_split(tokens, rtl, size, font_for(size), bitmaps, max_w(size))
-        if lines:
-            return done(size, lines)
+    box_h = cfg["title_box_height"]
+    sizes = range(int(cfg["caption_font_max"]), int(cfg["caption_font_min"]) - 1, -2)
+    if n_words <= cfg["title_one_line_max_words"]:                     # short title: one big line
+        joined = " ".join(tokens)
+        for size in sizes:
+            f = font_for(size)
+            if line_height(f, size) <= box_h and line_width(joined, rtl, size, f, bitmaps) <= max_w(size):
+                return done(size, [joined])
+    if len(tokens) >= 2:                                              # long title: two balanced lines
+        for size in sizes:
+            f = font_for(size)
+            if 2 * line_height(f, size) > box_h:
+                continue
+            lines = best_split(tokens, rtl, size, f, bitmaps, max_w(size))
+            if lines:
+                return done(size, lines)
     size = int(cfg["caption_font_min"])                  # too long even at the smallest size: cut words
     for k in range(len(tokens) - 1, 0, -1):
         cut = tokens[:k]
@@ -739,9 +809,9 @@ def make_caption(raw, out, cfg) -> int:
     if plan is None:
         return 0
     size, font, rtl, bitmaps, lines = plan["size"], plan["font"], plan["rtl"], plan["bitmaps"], plan["lines"]
-    asc, desc = font.getmetrics()
+    asc, _desc = font.getmetrics()
     pady = round(size * 0.05)
-    line_h = asc + desc + 2 * pady
+    line_h = line_height(font, size)
     W, H = 1080, line_h * len(lines)
     image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
@@ -774,7 +844,74 @@ def make_caption(raw, out, cfg) -> int:
     return H
 
 
-# ---------------------------------------------------------------- layout + render
+# ---------------------------------------------------------------- assets (your own clips, music, cover)
+VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
+AUDIO_EXT = {".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac", ".opus"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png"}
+ASSET_KINDS = {"top": VIDEO_EXT, "outro": VIDEO_EXT, "music": AUDIO_EXT, "cover": IMAGE_EXT}
+
+
+def assets_root(cfg) -> pathlib.Path:
+    root = pathlib.Path(cfg["assets_dir"])
+    return root if root.is_absolute() else ROOT / root
+
+
+def list_assets(cfg, kind) -> list[pathlib.Path]:
+    """Files of assets/<kind>/ sorted by name (hidden files and other extensions are ignored)."""
+    folder = assets_root(cfg) / kind
+    if not folder.is_dir():
+        return []
+    return sorted((f for f in folder.iterdir() if f.is_file() and not f.name.startswith(".")
+                   and f.suffix.lower() in ASSET_KINDS[kind]), key=lambda f: f.name.lower())
+
+
+def pick_from_bag(state, name, options, rng) -> str:
+    """Random order WITHOUT repeats: every option is used once before any is used again, and the first
+    pick after a refill is never the last one used. The bag lives in the state file."""
+    bags = state.setdefault("bags", {})
+    last_map = state.setdefault("last_pick", {})
+    bag = [o for o in bags.get(name, []) if o in options]      # forget files that were removed
+    if not bag:
+        bag = list(options)
+        rng.shuffle(bag)
+        last = last_map.get(name)
+        if len(bag) > 1 and bag[0] == last:
+            bag[0], bag[-1] = bag[-1], bag[0]
+    choice = bag.pop(0)
+    bags[name] = bag
+    last_map[name] = choice
+    return choice
+
+
+def choose_picks(state, cfg, has_text, rng=None) -> dict:
+    """Decided ONCE per video (stored in the item) so a retry renders exactly the same thing."""
+    rng = rng or RNG
+    picks: dict = {}
+    for kind in ("top", "outro", "music"):
+        names = [f.name for f in list_assets(cfg, kind)]
+        picks[kind] = pick_from_bag(state, kind, names, rng) if names else None
+    picks["music_frac"] = round(rng.random(), 6) if cfg["music_random_start"] else 0.0
+    picks["title"] = None if has_text else pick_from_bag(state, "title", list(cfg["default_titles"]), rng)
+    return picks
+
+
+def resolve_assets(cfg, picks) -> dict:
+    out: dict = {"top": None, "outro": None, "music": None, "cover": None,
+                 "music_frac": float((picks or {}).get("music_frac") or 0.0)}
+    for kind in ("top", "outro", "music"):
+        name = (picks or {}).get(kind)
+        if name:
+            path = assets_root(cfg) / kind / name
+            if path.is_file():
+                out[kind] = path
+            else:
+                LOG.warning("asset %s/%s is missing - continuing without it", kind, name)
+    covers = list_assets(cfg, "cover")
+    out["cover"] = next((c for c in covers if c.stem.lower() == "cover"), covers[0] if covers else None)
+    return out
+
+
+# ---------------------------------------------------------------- probing / layout / render
 def effective_size(stream):
     """Display size of a video stream (phone videos carry a rotation flag)."""
     w, h = int(stream["width"]), int(stream["height"])
@@ -792,54 +929,256 @@ def effective_size(stream):
     return (h, w) if abs(rot) % 180 == 90 else (w, h)
 
 
+def probe_info(path) -> dict:
+    out = cmd(["ffprobe", "-v", "error", "-show_entries",
+               "format=duration:stream=codec_type,width,height,channels:stream_tags=rotate:stream_side_data=rotation",
+               "-of", "json", str(path)], timeout=60)
+    data = json.loads(out)
+    streams = data.get("streams") or []
+    video = next((s for s in streams if s.get("codec_type") == "video" and s.get("width")), None)
+    try:
+        duration = float((data.get("format") or {}).get("duration") or 0)
+    except ValueError:
+        duration = 0.0
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    try:
+        channels = int((audio or {}).get("channels") or 2)
+    except (TypeError, ValueError):
+        channels = 2
+    return {"duration": duration, "audio": audio is not None, "channels": channels,
+            "video": video is not None, "size": effective_size(video) if video else None}
+
+
 def probe_size(src):
-    out = cmd(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-               "stream=width,height:stream_tags=rotate:stream_side_data=rotation",
-               "-of", "json", str(src)], timeout=45)
-    streams = json.loads(out).get("streams") or []
-    if not streams:
+    info = probe_info(src)
+    if not info["size"]:
         raise RuntimeError("the file has no video stream")
-    return effective_size(streams[0])
+    return info["size"]
 
 
-def layout(src_w, src_h, cap_h, cfg):
-    """Where everything goes on the 1080x1920 canvas (the video keeps its own aspect ratio)."""
-    s = min(cfg["video_max_width"] / src_w, cfg["video_max_height"] / src_h)
-    fw, fh = max(int(src_w * s) // 2 * 2, 2), max(int(src_h * s) // 2 * 2, 2)
-    b = int(cfg["video_border_px"])
-    tw, th = fw + 2 * b, fh + 2 * b
-    y = int(cfg["video_center_y"]) - th // 2
-    cap_y = y - int(cfg["caption_gap_px"]) - cap_h
-    if cap_h and cap_y < 20:                         # caption would leave the screen: push the group down
-        y += 20 - cap_y
-        cap_y = 20
-    y = min(y, 1900 - th)
-    if cap_h:
-        cap_y = min(cap_y, y - int(cfg["caption_gap_px"]) - cap_h)
-    return {"fw": fw, "fh": fh, "b": b, "x": ((1080 - tw) // 2) & ~1, "y": max(y, 0) & ~1,
-            "cap_y": max(cap_y, 0) & ~1}
+def detect_black_bars(src, dur, w, h):
+    """Black bars baked into the picture (letterbox/pillarbox) -> (w, h, x, y) to crop, else None.
+    Needs three samples to agree, so a dark scene can never cause a wrong crop."""
+    points = [dur * f for f in (0.2, 0.5, 0.8)] if dur >= 4 else [0.0]
+    found = []
+    for t in points:
+        out = cmd(["ffmpeg", "-hide_banner", "-ss", f"{t:.2f}", "-i", str(src), "-t", "1.5", "-vf",
+                   "cropdetect=limit=24:round=2:reset=0", "-an", "-f", "null", "-"], timeout=120, merge=True)
+        boxes = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", out)
+        if not boxes:
+            return None
+        found.append(tuple(int(v) for v in boxes[-1]))
+    base = found[0]
+    if any(max(abs(a - b) for a, b in zip(base, other)) > 2 for other in found[1:]):
+        return None
+    cw, ch, _x, _y = base
+    if cw * ch > 0.96 * w * h or cw < 0.4 * w or ch < 0.4 * h or cw < 16 or ch < 16:
+        return None
+    return base
 
 
-def build_filter(g, out_w, cfg, with_caption):
-    color = cfg["accent_color"].lstrip("#")
-    fc = (
-        "[0:v]setsar=1,fps=30,split=2[b0][f0];"
-        # background: same video, blurred a little (radius is relative to a 270x480 copy), slightly darker
-        f"[b0]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,"
-        f"boxblur={int(cfg['bg_blur_radius'])}:2,eq=brightness={cfg['bg_brightness']}:saturation=0.85,"
-        "scale=1080:1920:flags=bicubic[bg];"
-        # main video at its own aspect ratio with a yellow frame
-        f"[f0]scale={g['fw']}:{g['fh']}:flags=lanczos,setsar=1,"
-        f"pad={g['fw'] + 2 * g['b']}:{g['fh'] + 2 * g['b']}:{g['b']}:{g['b']}:color=0x{color}[fg];"
-        f"[bg][fg]overlay={g['x']}:{g['y']}:shortest=1[base];"
-    )
-    if with_caption:
-        fc += f"[1:v]format=rgba[cap];[base][cap]overlay=0:{g['cap_y']}:shortest=1,format=yuv420p"
+def layout(cap_h, cfg):
+    """Geometry (even numbers) of the stack: [your video] / [title] / [main square], each frame included."""
+    b = int(cfg["frame_px"])
+    ow = int(cfg["box_width"]) // 2 * 2
+    top_oh = int(cfg["top_box_height"]) // 2 * 2
+    main_o = int(cfg["main_box_size"]) // 2 * 2
+    gap, title_h = int(cfg["box_gap"]), int(cfg["title_box_height"])
+    top_y = int(cfg["stack_top_y"]) & ~1
+    title_y = (top_y + top_oh + gap) & ~1
+    main_y = (title_y + title_h + gap) & ~1
+    cap_y = ((title_y + max(title_h - cap_h, 0) // 2) & ~1) if cap_h else 0
+    return {"b": b, "x": ((1080 - ow) // 2) & ~1, "ow": ow, "top_y": top_y, "top_oh": top_oh,
+            "top_iw": ow - 2 * b, "top_ih": top_oh - 2 * b, "title_y": title_y, "title_h": title_h,
+            "cap_y": cap_y, "main_x": ((1080 - main_o) // 2) & ~1, "main_y": main_y, "main_o": main_o,
+            "main_i": main_o - 2 * b}
+
+
+def make_plan(src, cap_h, caption, cfg, assets) -> dict:
+    """Everything the encoder needs: durations, crop, fit mode, the usable assets and their audio."""
+    info = probe_info(src)
+    if not info["video"] or info["duration"] <= 0:
+        raise RuntimeError("the source has no usable video stream")
+    dur, (w, h) = info["duration"], info["size"]
+    crop = None
+    if cfg["detect_black_bars"]:
+        try:
+            crop = detect_black_bars(src, dur, w, h)
+        except TimeBudgetExceeded:
+            raise
+        except Exception as ex:
+            LOG.warning("black-bar detection skipped: %s", redact(str(ex))[:120])
+    cw, ch = (crop[0], crop[1]) if crop else (w, h)
+    tol, aspect = cfg["square_tolerance"], cw / ch
+    mode = "cover" if 1 / (1 + tol) <= aspect <= 1 + tol else "fit"
+    plan: dict = {"src": src, "D": dur, "O": 0.0, "crop": crop, "mode": mode, "main_audio": info["audio"],
+                  "main_channels": info["channels"], "caption": caption, "cap_h": cap_h,
+                  "g": layout(cap_h, cfg), "top": None, "outro": None,
+                  "music": None, "cover": None, "src_size": (w, h)}
+    for kind in ("top", "outro"):
+        path = assets.get(kind)
+        if not path:
+            continue
+        try:
+            ai = probe_info(path)
+        except TimeBudgetExceeded:
+            raise
+        except Exception as ex:
+            LOG.warning("%s clip %s is unreadable - skipped (%s)", kind, path.name, redact(str(ex))[:100])
+            continue
+        if ai["video"] and ai["duration"] > 0:
+            plan[kind] = {"path": path, "audio": ai["audio"], "duration": ai["duration"],
+                          "channels": ai["channels"]}
+        else:
+            LOG.warning("%s clip %s has no video - skipped", kind, path.name)
+    if plan["outro"]:
+        plan["O"] = plan["outro"]["duration"]
+    plan["T"] = plan["D"] + plan["O"]
+    music = assets.get("music")
+    if music:
+        try:
+            mi = probe_info(music)
+        except TimeBudgetExceeded:
+            raise
+        except Exception as ex:
+            LOG.warning("music %s is unreadable - skipped (%s)", music.name, redact(str(ex))[:100])
+            mi = None
+        if mi and mi["audio"] and mi["duration"] > 0:
+            frac = float(assets.get("music_frac") or 0.0) % 1.0 if cfg["music_random_start"] else 0.0
+            plan["music"] = {"path": music, "duration": mi["duration"], "channels": mi["channels"],
+                             "start": round(frac * mi["duration"], 2)}
+    if assets.get("cover"):
+        plan["cover"] = assets["cover"]
+    plan["has_audio"] = bool(plan["main_audio"] or (plan["top"] and plan["top"]["audio"])
+                             or (plan["outro"] and plan["outro"]["audio"]) or plan["music"])
+    return plan
+
+
+@functools.lru_cache(maxsize=1)
+def amix_has_normalize() -> bool:
+    try:
+        return "normalize" in cmd(["ffmpeg", "-hide_banner", "-h", "filter=amix"], timeout=30, merge=True)
+    except Exception:
+        return False
+
+
+def _t(x) -> str:
+    return f"{x:.3f}"
+
+
+def build_av(plan, cfg, out_w) -> dict:
+    """ffmpeg inputs + filter graph + output maps for the whole video.
+    Picture : blurred background, [your clip] / [title] / [main video in a square], then the outro, and the
+              cover image over the first frames.
+    Sound   : main video + your clip + outro + music, every source at its ORIGINAL level (no volume change,
+              no auto-normalisation); only a peak limiter protects against clipping."""
+    g, D, O, T = plan["g"], plan["D"], plan["O"], plan["T"]
+    b, frame = g["b"], cfg["frame_color"].lstrip("#")
+    inputs: list[list[str]] = [["-i", str(plan["src"])]]
+    idx: dict[str, int] = {}
+
+    def add(name, args):
+        inputs.append(args)
+        idx[name] = len(inputs) - 1
+    if plan["caption"]:
+        add("cap", ["-loop", "1", "-framerate", "30", "-i", str(plan["caption"])])
+    if plan["top"]:
+        add("top", ["-stream_loop", "-1", "-i", str(plan["top"]["path"])])
+    if plan["outro"]:
+        add("outro", ["-i", str(plan["outro"]["path"])])
+    if plan["music"]:
+        add("music", ["-stream_loop", "-1", "-i", str(plan["music"]["path"])])
+    if plan["cover"]:
+        add("cover", ["-i", str(plan["cover"])])
+        if cfg["embed_cover_tag"]:
+            add("cover_tag", ["-i", str(plan["cover"])])
+
+    # ---------------- picture
+    crop = plan["crop"]
+    cropf = f"crop={crop[0]}:{crop[1]}:{crop[2]}:{crop[3]}," if crop else ""
+    f = [f"[0:v:0]{cropf}setsar=1,fps=30,tpad=stop_mode=clone:stop_duration=3,trim=duration={_t(D)},"
+         "setpts=PTS-STARTPTS,split=2[bgsrc][msrc]",
+         "[bgsrc]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,"
+         f"boxblur={int(cfg['bg_blur_radius'])}:2,eq=brightness={cfg['bg_brightness']}:saturation=0.85,"
+         "scale=1080:1920:flags=bicubic[bg]"]
+    mi = g["main_i"]
+    if plan["mode"] == "cover":     # (nearly) square source: fill the square
+        fit = f"scale={mi}:{mi}:force_original_aspect_ratio=increase:flags=lanczos,crop={mi}:{mi}"
+    else:                           # any other shape: whole picture inside the square, black bars
+        fit = (f"scale={mi}:{mi}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,"
+               f"pad={mi}:{mi}:(ow-iw)/2:(oh-ih)/2:black")
+    f.append(f"[msrc]{fit},setsar=1,pad={g['main_o']}:{g['main_o']}:{b}:{b}:color=0x{frame}[mbox]")
+    f.append(f"[bg][mbox]overlay={g['main_x']}:{g['main_y']}:shortest=1[v1]")
+    last = "v1"
+    if "top" in idx:
+        tw, th = g["top_iw"], g["top_ih"]
+        f.append(f"[{idx['top']}:v:0]fps=30,setsar=1,scale={tw}:{th}:force_original_aspect_ratio=increase:flags=lanczos,"
+                 f"crop={tw}:{th},trim=duration={_t(D)},setpts=PTS-STARTPTS,"
+                 f"pad={g['ow']}:{g['top_oh']}:{b}:{b}:color=0x{frame}[tbox]")
+        f.append(f"[{last}][tbox]overlay={g['x']}:{g['top_y']}:shortest=1[v2]")
+        last = "v2"
+    if "cap" in idx:
+        f.append(f"[{idx['cap']}:v:0]format=rgba[cap]")
+        f.append(f"[{last}][cap]overlay=0:{g['cap_y']}:shortest=1[v3]")
+        last = "v3"
+    f.append(f"[{last}]trim=duration={_t(D)},setpts=PTS-STARTPTS,format=yuv420p[p1]")
+    if "outro" in idx:
+        f.append(f"[{idx['outro']}:v:0]fps=30,setsar=1,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+                 f"crop=1080:1920,tpad=stop_mode=clone:stop_duration=3,trim=duration={_t(O)},"
+                 "setpts=PTS-STARTPTS,format=yuv420p[o1]")
+        f.append("[p1][o1]concat=n=2:v=1:a=0[vc]")
     else:
-        fc += "[base]format=yuv420p"
-    if out_w != 1080:
-        fc += f",scale={out_w}:{out_w * 16 // 9}:flags=lanczos"
-    return fc + "[v]"
+        f.append("[p1]null[vc]")
+    if "cover" in idx:
+        frames = max(1, round(cfg["cover_seconds"] * 30)) if cfg["cover_seconds"] > 0 else 0
+        f.append(f"[{idx['cover']}:v:0]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+                 "crop=1080:1920,format=yuv420p[cv]")
+        f.append(f"[vc][cv]overlay=0:0:enable='lt(n,{frames})'[vo]")
+    else:
+        f.append("[vc]null[vo]")
+    f.append("[vo]null[v]" if out_w == 1080 else f"[vo]scale={out_w}:{out_w * 16 // 9}:flags=lanczos[v]")
+
+    # ---------------- sound
+    def fmt_for(channels):
+        if channels == 1:      # mono -> both channels at the SAME level (the default upmix would be 3 dB quieter)
+            return "aresample=48000,pan=stereo|c0=c0|c1=c0,aformat=sample_fmts=fltp"
+        return "aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo"
+    tracks: list[str] = []
+
+    def track(label, chain):
+        f.append(f"{chain}[{label}]")
+        tracks.append(label)
+    if plan["main_audio"]:
+        track("a1", f"[0:a:0]{fmt_for(plan['main_channels'])},atrim=end={_t(D)},asetpts=PTS-STARTPTS,apad=whole_dur={_t(T)}")
+    if plan["top"] and plan["top"]["audio"]:
+        track("a2", f"[{idx['top']}:a:0]{fmt_for(plan['top']['channels'])},atrim=end={_t(D)},asetpts=PTS-STARTPTS,apad=whole_dur={_t(T)}")
+    if plan["outro"] and plan["outro"]["audio"]:
+        ms = round(D * 1000)
+        track("a3", f"[{idx['outro']}:a:0]{fmt_for(plan['outro']['channels'])},asetpts=PTS-STARTPTS,atrim=end={_t(O)},adelay={ms}|{ms},"
+                    f"apad=whole_dur={_t(T)}")
+    if plan["music"]:
+        start = plan["music"]["start"]
+        vol = f",volume={cfg['music_volume']}" if cfg["music_volume"] != 1.0 else ""
+        track("a4", f"[{idx['music']}:a:0]{fmt_for(plan['music']['channels'])},atrim=start={start}:end={start + T:.3f},asetpts=PTS-STARTPTS{vol}")
+    maps = ["-map", "[v]"]
+    limiter = "alimiter=limit=0.98:level=0:latency=1"
+    if tracks:
+        pre = "".join(f"[{t}]" for t in tracks)
+        if len(tracks) == 1:
+            f.append(f"{pre}{limiter}[aout]")
+        else:
+            n = len(tracks)
+            norm = ":normalize=0" if amix_has_normalize() else ""
+            comp = "" if norm else f",volume={n}"
+            f.append(f"{pre}amix=inputs={n}:duration=longest:dropout_transition=0{norm}{comp},{limiter}[aout]")
+        maps += ["-map", "[aout]"]
+    else:
+        maps += ["-an"]
+    post: list[str] = []         # must come AFTER the generic -c:v option (the last matching option wins)
+    if "cover_tag" in idx:
+        maps += ["-map", f"{idx['cover_tag']}:v:0"]
+        post = ["-c:v:1", "copy", "-disposition:v:1", "attached_pic"]
+    return {"inputs": inputs, "filter": ";".join(f), "maps": maps, "post": post, "idx": idx}
 
 
 def parse_bitrate(value) -> int:
@@ -847,20 +1186,20 @@ def parse_bitrate(value) -> int:
     return int(re.sub(r"\D", "", s) or 64) * (1000 if s.endswith("k") else 1)
 
 
-def encode(src, caption, out, cfg, audio, crf, out_w, vkbps, g, preset=None):
-    with_caption = caption is not None
-    args = ["ffmpeg", "-y", "-i", str(src)]
-    if with_caption:
-        args += ["-loop", "1", "-i", str(caption)]
-    args += ["-filter_complex", build_filter(g, out_w, cfg, with_caption), "-map", "[v]"]
-    args += ["-map", "0:a:0"] if audio else ["-an"]
-    args += ["-c:v", "libx264", "-preset", preset or cfg["x264_preset"], "-crf", str(crf)]
+def encode(plan, out, cfg, crf, out_w, vkbps, preset=None):
+    av = build_av(plan, cfg, out_w)
+    args = ["ffmpeg", "-y", "-nostdin", "-hide_banner", "-loglevel", "error"]
+    for part in av["inputs"]:
+        args += part
+    args += ["-filter_complex", av["filter"]] + av["maps"]
+    # every video option is bound to output stream v:0 so the cover picture (v:1, stream copy) is untouched
+    args += ["-c:v:0", "libx264", "-preset:v:0", preset or cfg["x264_preset"], "-crf:v:0", str(crf)]
     if vkbps:                      # bitrate cap only when the plain-CRF result was too big
-        args += ["-maxrate", f"{vkbps}k", "-bufsize", f"{vkbps * 2}k"]
-    args += ["-profile:v", "high", "-pix_fmt", "yuv420p"]
-    if audio:
-        args += ["-c:a", "aac", "-b:a", str(cfg["audio_bitrate"])]
-    args += ["-movflags", "+faststart", "-shortest", str(out)]
+        args += ["-maxrate:v:0", f"{vkbps}k", "-bufsize:v:0", f"{vkbps * 2}k"]
+    args += ["-profile:v:0", "high", "-pix_fmt:v:0", "yuv420p"] + av["post"]
+    if plan["has_audio"]:
+        args += ["-c:a", "aac", "-b:a", str(cfg["audio_bitrate"]), "-ar", "48000", "-ac", "2"]
+    args += ["-t", _t(plan["T"]), "-movflags", "+faststart", str(out)]
     cmd(args, timeout=cfg["ffmpeg_timeout"])
 
 
@@ -869,7 +1208,7 @@ def quality_ladder(cfg):
     return [(1080, c + 2 * i) for i in range(5)] + [(720, c + 4), (720, c + 7), (720, c + 10)]
 
 
-def render(src, text, out, cfg, allow_oversize=False):
+def render(src, text, out, cfg, assets=None, allow_oversize=False):
     """Render once from the ORIGINAL source (no generation loss). The first attempt is plain CRF with NO
     bitrate cap (best quality, whatever the size). If it exceeds `max_video_mb`:
       allow_oversize=True  -> return it as is (the caller sends a download link instead)
@@ -877,16 +1216,15 @@ def render(src, text, out, cfg, allow_oversize=False):
     caption = out.with_suffix(".png")
     try:
         cap_h = make_caption(text, caption, cfg)
-        g = layout(*probe_size(src), cap_h, cfg)
-        audio = has_audio(src)
-        out_dur = max(probe_duration(src), 0.5)
-        preset = cfg["x264_preset_long"] if out_dur > cfg["long_video_seconds"] else cfg["x264_preset"]
+        plan = make_plan(src, cap_h, caption if cap_h else None, cfg, assets or {})
+        total = plan["T"]
+        preset = cfg["x264_preset_long"] if total > cfg["long_video_seconds"] else cfg["x264_preset"]
         limit = limit_bytes(cfg)
-        abr = parse_bitrate(cfg["audio_bitrate"]) if audio else 0
+        abr = parse_bitrate(cfg["audio_bitrate"]) if plan["has_audio"] else 0
         vk = None
         for out_w, crf in quality_ladder(cfg):
             out.unlink(missing_ok=True)
-            encode(src, caption if cap_h else None, out, cfg, audio, crf, out_w, vk, g, preset=preset)
+            encode(plan, out, cfg, crf, out_w, vk, preset)
             size = out.stat().st_size if out.exists() else 0
             LOG.info("render %dp crf=%d preset=%s%s -> %.2f MB (limit %.0f MB)", out_w * 16 // 9, crf, preset,
                      f" cap={vk}k" if vk else "", size / 1e6, limit / 1e6)
@@ -894,7 +1232,7 @@ def render(src, text, out, cfg, allow_oversize=False):
                 return out
             if size > limit:
                 if vk is None:      # derive a bitrate cap from the duration for the next attempt
-                    vk = max(int((limit * 0.95 * 8 / out_dur - abr) * 0.97 / 1000), 100)
+                    vk = max(int((limit * 0.95 * 8 / total - abr) * 0.97 / 1000), 100)
                 else:               # the encoder overshot the cap: tighten it
                     vk = max(int(vk * limit / size * 0.92), 100)
         raise RuntimeError(f"Could not fit video under {cfg['max_video_mb']} MB")
@@ -1195,9 +1533,21 @@ def process_one(key, state, cfg):
                 src = download(item, folder, cfg)
                 if probe_duration(src) > cfg["max_source_seconds"]:
                     raise SkipItem(f"video longer than max_source_seconds ({cfg['max_source_seconds']}s)")
+                # your clip / outro / music / music start / default title: decided ONCE per video and stored,
+                # so a retry renders exactly the same thing
+                picks = item.get("picks") or choose_picks(state, cfg, bool(text))
+                item["picks"] = picks
                 item["status"] = "render_pending"; persist(state)
+                assets = resolve_assets(cfg, picks)
+                caption_text = text or picks.get("title") or ""
                 use_link = cfg["large_video_action"] == "link"
-                out = render(src, text, folder / "reel.mp4", cfg, allow_oversize=use_link)
+                try:
+                    out = render(src, caption_text, folder / "reel.mp4", cfg, assets=assets, allow_oversize=use_link)
+                except TimeBudgetExceeded:
+                    raise
+                except Exception:
+                    item.pop("picks", None)           # maybe a broken asset: pick again on the next attempt
+                    raise
                 if use_link and out.stat().st_size > limit_bytes(cfg):
                     size_mb = out.stat().st_size / 1e6
                     try:
@@ -1213,7 +1563,8 @@ def process_one(key, state, cfg):
                     except Exception as ex:           # no token / GitHub error: fall back to compressing
                         LOG.warning("download link failed (%s) -> compressing under the limit instead",
                                     redact(str(ex))[:150])
-                        out = render(src, text, folder / "reel.mp4", cfg, allow_oversize=False)
+                        out = render(src, caption_text, folder / "reel.mp4", cfg, assets=assets,
+                                     allow_oversize=False)
                 if not item.get("video_url"):
                     save_copy(out, item, key, text, link, cfg)
                     item["status"] = "video_send_pending"; persist(state)
@@ -1294,6 +1645,96 @@ def execute(state, cfg, keys):
     return failures
 
 
+# ---------------------------------------------------------------- manual links (workflow input / --urls)
+def parse_manual_urls(raw, limit) -> list[str]:
+    """Links separated by spaces, commas or new lines -> unique list (max `limit`)."""
+    urls: list[str] = []
+    for tok in re.split(r"[\s,;]+", raw or ""):
+        if not tok:
+            continue
+        if not re.fullmatch(r"https?://\S+", tok, re.I):
+            raise RuntimeError("Not a valid video link (must start with http:// or https://): " + tok[:80])
+        if tok not in urls:
+            urls.append(tok)
+    if len(urls) > limit:
+        LOG.warning("%d links given, only the first %d are processed (manual_max_urls)", len(urls), limit)
+        urls = urls[:limit]
+    return urls
+
+
+def video_from_url(url) -> dict:
+    """A pasted link -> the same kind of dict the Apify listing produces."""
+    vid = ""
+    for rx in ID_PATTERNS:
+        m = rx.search(url)
+        if m:
+            vid = m.group(1)
+            break
+    if vid:
+        download_url = f"https://www.facebook.com/reel/{vid}/" if "/reel/" in url else FB_WATCH + vid
+        return {"id": vid, "url": url, "download_url": download_url}
+    return {"id": hashlib.sha1(url.encode()).hexdigest()[:16], "url": url, "download_url": url}
+
+
+def fetch_description(url) -> str:
+    """Best-effort post text of a link through yt-dlp ('' when it has none)."""
+    args = [sys.executable, "-m", "yt_dlp", "--no-warnings", "--no-playlist", "--skip-download",
+            "--print", "%(description)s"]
+    proxy = os.environ.get("YTDLP_PROXY", "").strip()
+    if proxy:
+        args += ["--proxy", proxy]
+    try:
+        out = cmd(args + [url], timeout=90).strip()
+    except TimeBudgetExceeded:
+        raise
+    except Exception as ex:
+        LOG.warning("could not read the post text of the link: %s", redact(str(ex))[:120])
+        return ""
+    return "" if out in ("", "NA", "None") else out[:4000]
+
+
+def register_manual(state, urls, text, force, now) -> list[str]:
+    """Links -> queue items; returns the keys to process now."""
+    keys: list[str] = []
+    for url in urls:
+        v = video_from_url(url)
+        key, item = v["id"], state["items"].get(v["id"])
+        if item and item["status"] in TERMINAL and not force:
+            LOG.info("%s was already handled (%s) - skipped. Tick 'force' to process it again.", key, item["status"])
+            continue
+        if item and not force:                              # unfinished item: just process it now
+            if text and len(urls) == 1:
+                item["text"] = text[:4000]
+            keys.append(key)
+            continue
+        body = text if (text and len(urls) == 1) else fetch_description(v["download_url"])
+        v["text"], v["ts"], v["direct_urls"] = body, None, []
+        state["items"][key] = {**new_item(v, now, state["next_seq"]), "source": "manual"}
+        state["next_seq"] += 1
+        keys.append(key)
+    return keys
+
+
+def run_manual(cfg, raw_urls, text="", force=False, now=None) -> int:
+    now = now or time.time()
+    state = load_state()
+    urls = parse_manual_urls(raw_urls, cfg["manual_max_urls"])
+    keys = register_manual(state, urls, text.strip(), force, now)
+    persist(state)
+    LOG.info("Manual run: %d link(s), %d to process", len(urls), len(keys))
+    failures = execute(state, cfg, keys) if keys else 0
+    heartbeat(state)
+    persist(state)
+    return 1 if failures else 0          # a manual run that fails must be visible in the Actions page
+
+
+def warn_missing_assets(cfg):
+    names = {"top": "your own clips", "outro": "end clips", "music": "music", "cover": "the cover image"}
+    for kind, what in names.items():
+        if not list_assets(cfg, kind):
+            LOG.warning("assets/%s is empty - the video is made WITHOUT %s", kind, what)
+
+
 # ---------------------------------------------------------------- health / alerts
 def record_result(state, cfg, ok, why="") -> bool:
     """Count consecutive failed runs; send ONE WhatsApp alert at the threshold. True if alert fired."""
@@ -1367,11 +1808,19 @@ def main(argv=None) -> int:
     parser.add_argument("--list", action="store_true", help="call Apify only and print the videos found")
     parser.add_argument("--dry-run", action="store_true",
                         help="full pipeline, sends nothing, real state untouched")
+    parser.add_argument("--urls", default=os.environ.get("MANUAL_URLS", ""),
+                        help="process only these video links (no Apify); env MANUAL_URLS")
+    parser.add_argument("--text", default=os.environ.get("MANUAL_TEXT", ""),
+                        help="post text for a single manual link; env MANUAL_TEXT")
+    parser.add_argument("--force", action="store_true",
+                        default=os.environ.get("MANUAL_FORCE", "").strip().lower() in ("1", "true", "yes"),
+                        help="process a manual link again even if it was already handled; env MANUAL_FORCE")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = get_cfg()
     DEADLINE = time.time() + cfg["run_deadline_minutes"] * 60
-    needed = ["APIFY_TOKEN"]
+    manual = bool(args.urls.strip())
+    needed = [] if (manual and not args.list) else ["APIFY_TOKEN"]
     if not (args.list or args.dry_run):
         needed += ["GREEN_API_URL", "GREEN_API_ID_INSTANCE", "GREEN_API_TOKEN", "WHATSAPP_PHONE"]
     for env in needed:
@@ -1389,6 +1838,10 @@ def main(argv=None) -> int:
             shutil.copy(STATE_FILE, tmp)
         STATE_FILE = tmp
         LOG.info("DRY RUN: nothing will be sent; state copy at %s", tmp)
+    if not args.list:
+        warn_missing_assets(cfg)
+    if manual:
+        return run_manual(cfg, args.urls, args.text, args.force)
     return run(cfg)
 
 
