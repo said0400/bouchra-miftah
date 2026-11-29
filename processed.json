@@ -113,10 +113,9 @@
       "url": "https://www.facebook.com/share/v/1AKxTsdihc/",
       "link": "https://www.facebook.com/share/v/1AKxTsdihc/",
       "text": "Hhhhhhhhhhhhhhhhhhhhh",
-      "direct_urls": [],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 1,
       "discovered_at": 1795955916,
       "seq": 7,
@@ -129,10 +128,10 @@
         "title": null
       },
       "saved_as": "5aecab58cf94f155.mp4",
-      "last_error": "GREEN-API request failed: ConnectionError",
       "last_attempt": 1795956023,
       "video_assumed": true,
-      "text_message_id": "3EB00563E49899708C5FC8"
+      "text_message_id": "3EB00563E49899708C5FC8",
+      "completed_at": 1795983492
     },
     "2264408794129893": {
       "url": "https://www.facebook.com/reel/2264408794129893/",
@@ -142,13 +141,23 @@
         "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOjgHoivNFqiguAOlx99SNdeTYvLd7Yy5q51e8sqcZXlHi-IFbTiCTYNMOszsHndft5kqnsvQ-y7Ois1An8bl26aI4X_xinzJjpqJ3S50GDQA.mp4?_nc_cat=110&_nc_sid=5e9851&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=V4ykFv4umzoQ7kNvwHI-eaW&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE4ODkyODk0Mzg5MTk3MDMsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTg0LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=b15e483c601ae01d&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8wNDVEN0VEQjEzNjc0M0U0QTQ2QjkzMTc5Mzg5MDBBMl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzQ1RjE5MkUxNkY0MTQ0N0E4MDVENDg3Q0Q2RTdENDhCX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACau8JOej5PbBhUCKAJDMywXQGcd2yLQ5WAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=nG63RX7ZdcD36GHuAz67kA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQX-_IllItRRQmQ4C6pu5f00zis0MpcSfScr9WHRfhoxLw&oe=6B126D1E&bitrate=957111&tag=dash_h264-basic-gen2_720p",
         "https://video-iad3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQPZVafZW3INpLjpHLDYRvLVOyeJvKoSAJFDLtqXQ4NJLnOzPhCjx8z9ms99SGNfAGXbDxFcmGSRBrCWBw0nfKZEq7eQXOaYZ_xUW8YXWA.mp4?_nc_cat=106&_nc_sid=8bf8fe&_nc_ht=video-iad3-2.xx.fbcdn.net&_nc_ohc=Ycgi_eMpvOEQ7kNvwHP48Ma&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTg4OTI4OTQzODkxOTcwMywiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODQsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=nG63RX7ZdcD36GHuAz67kA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXehrqT0VCQ7PmtQmcpqpCfZN4841RuSvpWTKWHSO_5xg&oe=6B126844&bitrate=272171&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1795983459,
       "seq": 8,
-      "published_at": 1795965321
+      "published_at": 1795965321,
+      "picks": {
+        "top": "top_04.mp4",
+        "outro": "outro_02.mp4",
+        "music": "music_01.mp3",
+        "music_frac": 0.031558,
+        "title": null
+      },
+      "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/2264408794129893.mp4",
+      "video_size_mb": 111.4,
+      "video_message_id": "3EB01F86C58FDDA18581ED"
     },
     "1066203689846458": {
       "url": "https://www.facebook.com/reel/1066203689846458/",
@@ -176,7 +185,6 @@
   "heartbeat": "2026-W48",
   "bags": {
     "top": [
-      "top_04.mp4",
       "top_08.mp4",
       "top_05.mp4",
       "top_10.mp4",
@@ -187,21 +195,19 @@
       "top_03.mp4"
     ],
     "outro": [
-      "outro_02.mp4",
       "outro_04.mp4",
       "outro_06.mp4",
       "outro_01.mp4",
       "outro_03.mp4"
     ],
     "music": [
-      "music_01.mp3",
       "music_04.mp3",
       "music_03.mp3"
     ]
   },
   "last_pick": {
-    "top": "top_01.mp4",
-    "outro": "outro_05.mp4",
-    "music": "music_02.mp3"
+    "top": "top_04.mp4",
+    "outro": "outro_02.mp4",
+    "music": "music_01.mp3"
   }
 }
