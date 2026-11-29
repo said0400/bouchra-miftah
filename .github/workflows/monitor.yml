@@ -2,6 +2,27 @@ name: Facebook reels monitor
 
 on:
   workflow_dispatch:
+    inputs:
+      video_urls:
+        description: "Facebook video link(s), separated by space or new line (max 5). Leave EMPTY for the normal Apify run"
+        required: false
+        default: ""
+        type: string
+      post_text:
+        description: "Post text (optional, only for ONE link). Empty = read from the link, or a default title"
+        required: false
+        default: ""
+        type: string
+      force:
+        description: "Process the link again even if it was already processed"
+        required: false
+        default: false
+        type: boolean
+      run_tests:
+        description: "Run the unit tests first (takes a few minutes)"
+        required: false
+        default: false
+        type: boolean
   schedule:
     - cron: "0 */2 * * *"        # every 2 hours (UTC)
 
@@ -50,8 +71,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install --upgrade -r requirements.txt
 
-      - name: Unit tests (manual runs only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Unit tests (only when ticked in "Run workflow")
+        if: github.event_name == 'workflow_dispatch' && inputs.run_tests
         run: python -m unittest discover -s tests
 
       - name: Monitor and send
@@ -64,6 +85,9 @@ jobs:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
           YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MANUAL_URLS: ${{ inputs.video_urls }}
+          MANUAL_TEXT: ${{ inputs.post_text }}
+          MANUAL_FORCE: ${{ inputs.force }}
         run: python main.py
 
       - name: Upload the processed videos (download them from the run page)
