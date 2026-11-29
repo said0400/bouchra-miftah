@@ -62,13 +62,9 @@
       "url": "https://www.facebook.com/reel/4666878666893971/",
       "link": "https://www.facebook.com/reel/4666878666893971/",
       "text": "طه ايسو مع بونو عمرني تخيلت غنلعب ضد ميسي و رونالدو  أحسن لاعبين فالعالم 😅",
-      "direct_urls": [
-        "https://video-lga3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQPDXjcnH5ue0_iT_95NSxWxnRSRdHP5ZTrAN3zTXZuMaIkaS5Mdh3_6XAouVZx8s7KDgQtkKcsg5jx34cEQKMfXZeMW_OaZiZhUZ4CHLEUOHg.mp4?_nc_cat=105&_nc_sid=5e9851&_nc_ht=video-lga3-1.xx.fbcdn.net&_nc_ohc=X5IKyVIFAxQQ7kNvwHjIuGc&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE2MzI5NjA2MDgxMjYwMDYsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjA4LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=bb4f2ddb41bb1a43&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8xOUU1REMyNzc5MTk0Nzc4QTlDMUJDMjJFMENEQ0Q4NV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzA0QTY4QTExMUY5QTQyNUM5NjZERjIwNzkyNUU1QzEzX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbskNbP6MrmBRUCKAJDMywXQGoCHKwIMScYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=EdDvtxqiDaszjMTD_nyIoQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U45iJjIovrUfqchCp5ee-9VxZA756Kl23M7OfhYyzTaH8d2--JiKS8Yr4k9_mP_sQBqOx8lB5UBewaukLEPoULbxDdp9HlKO6fW1WqQ3NE6-V7k87QqIA0FZnOY&oh=00_AQVp7WORKFGPvlFRTQiZ-J7OjlluHlIeFXGMegMdT307cw&oe=6B1152B3&bitrate=1176726&tag=dash_h264-basic-gen2_720p",
-        "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m412/AQMNM3wk9RXJuTdxQV1OLRm7HGP5IyiX_NqByEH58QheQoiQykvtfRQzPWbYVQdvbow9UCO4VlYS4aXJPk4Yan3O475a925OSrhiBQHOSA.mp4?_nc_cat=111&_nc_sid=8bf8fe&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=AaRWpMa5UcMQ7kNvwE0pkgu&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTYzMjk2MDYwODEyNjAwNiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMDgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=EdDvtxqiDaszjMTD_nyIoQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U2EEXBuLTLajFbBQE4y2ihxr-GEEyWT3xU41L19GL3-C1PQt_AukM0qM3WedEwIDWMNtisj2NWzPjUZYM_tGXynk98msSrJsuQgiKEUF75UXDba2svvYxETP1Ow&oh=00_AQUMXT2R4XJeYsTbDq8Tl3XlsABD7hJyN9dMh7GDy65U9Q&oe=6B115B3B&bitrate=222724&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1795914551,
       "seq": 4,
@@ -76,7 +72,8 @@
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/4666878666893971.mp4",
       "video_size_mb": 103.7,
       "video_message_id": "3EB01F74AEB48B17F8DCED",
-      "text_message_id": "3EB0F72F1711445557F5C1"
+      "text_message_id": "3EB0F72F1711445557F5C1",
+      "completed_at": 1795914648
     },
     "2175975160461135": {
       "url": "https://www.facebook.com/reel/2175975160461135/",
@@ -88,11 +85,15 @@
       ],
       "video_sent": false,
       "text_sent": false,
-      "status": "queued",
-      "attempts": 0,
+      "status": "failed",
+      "attempts": 1,
       "discovered_at": 1795914551,
       "seq": 5,
-      "published_at": 1795911665
+      "published_at": 1795911665,
+      "saved_as": "2175975160461135.mp4",
+      "send_unknown": "video",
+      "last_error": "GREEN-API request failed: ConnectionError",
+      "last_attempt": 1795914716
     },
     "1654336235533888": {
       "url": "https://www.facebook.com/reel/1654336235533888/",
@@ -104,11 +105,15 @@
       ],
       "video_sent": false,
       "text_sent": false,
-      "status": "queued",
-      "attempts": 0,
+      "status": "failed",
+      "attempts": 1,
       "discovered_at": 1795914551,
       "seq": 6,
-      "published_at": 1795911899
+      "published_at": 1795911899,
+      "saved_as": "1654336235533888.mp4",
+      "send_unknown": "video",
+      "last_error": "GREEN-API request failed: ConnectionError",
+      "last_attempt": 1795914801
     }
   },
   "next_seq": 7,
