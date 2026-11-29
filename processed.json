@@ -161,13 +161,9 @@
       "url": "https://www.facebook.com/reel/1066203689846458/",
       "link": "https://www.facebook.com/reel/1066203689846458/",
       "text": "طه إيسو فاجئ ختو الصغيرة وهي كتوجد للإصلاحات ديال مشروعها الجديد ❤️",
-      "direct_urls": [
-        "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQN8q5Ax2zluR5Xa3K437TWcTIh6F-QDVNqPzekzSeJ49Is3XmwVd5ftS75COdfcKgr-Rm0m-ZeCw1OV2HjE-1WNrPtaC5nBfKCOt6Z7ez6Xww.mp4?_nc_cat=108&_nc_sid=5e9851&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=4mB4reSy2r8Q7kNvwGuGsXS&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE5OTQxNDgzMTE1NjAzNzQsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MzA4LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=fd9b2f6cff0ad177&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC80N0QxQ0IyQzUyMDA0RkJBQjBENUYxMjQxREVCOTE5OV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0ExRUEyNkQ1MUQ2ODREQjZBQTRDNkYyMzJFQ0FEQzRFX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbswuvb2uqKBxUCKAJDMywXQHNJmZmZmZoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=A5JJUrKBfrLA5l7BqCWxCw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U0bF_pQSum9V0UMvKEutMPAMCZ27xeTnDgbQoVZNrhZ-yXalL3nAcckrqY-HSO3p6JWRGAdAT16M6RwGxrRWSsvjBnaCjY7HMcNvwF6lXY59kWX0DA3oC-RHNO8&oh=00_AQUp9XPnjmY0tXq__2F_zIADibep2Wx9VlHc79gpBJ2KKg&oe=6B126ACC&bitrate=1021091&tag=dash_h264-basic-gen2_720p",
-        "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQNy9k2INCD5MXkq6SGFLW_WLiiXBwmFfeKp1XuFv6duf8LIqr0_snVC0eAQ7lMDNkhKZPvPxOKNj9c6GHIeabMKdvtHXXQRhmzbYKWwCA.mp4?_nc_cat=107&_nc_sid=8bf8fe&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=4LAPdUowqt4Q7kNvwF_wOd4&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTk5NDE0ODMxMTU2MDM3NCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjozMDgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=A5JJUrKBfrLA5l7BqCWxCw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQWAnLJMjwLHAIH_soekppe-gRPbGj-tYPbT0Ll_BspYeQ&oe=6B1269DB&bitrate=256094&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1795983459,
       "seq": 9,
@@ -182,7 +178,8 @@
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/1066203689846458.mp4",
       "video_size_mb": 170.8,
       "video_message_id": "3EB0BBB42ABA6470482DDA",
-      "text_message_id": "3EB0FC80A9E11D287888A0"
+      "text_message_id": "3EB0FC80A9E11D287888A0",
+      "completed_at": 1795983711
     }
   },
   "next_seq": 10,
