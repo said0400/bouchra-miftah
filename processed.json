@@ -83,17 +83,18 @@
         "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m366/AQPVMYkSla8X333Cy9ZlbxZchLO8n4gPsO5TK1fdr_JWsaVHalM01ZFp6bKpXq_1L2S1EoHHWDyrfB6du9owSYVcER8V6qcD4eyF0KaPIMzoRw.mp4?_nc_cat=108&_nc_sid=5e9851&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=-slsxdXEEnoQ7kNvwGYeP1N&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIyMjk4Njk4NDc2MTEyNzIsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTg1LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=fee773f4f3aaf1b3&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9FQjFGOTFBQjZBOUM0ODVGOTg2MDNDMDhFMzg0RDI2Rl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzY5QUI1QzlEMTNFQzQ3MjE5OEY0NUQ0NjE0Q0YwRDYzX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACaQnsyCwYP2BxUCKAJDMywXQGcxDlYEGJMYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=EdDvtxqiDaszjMTD_nyIoQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U1KWMyMoIigW4c0XVvUAZ7YMlivSAGCo9b0K47nchRMuGtNGn74Ru47QDHy3oPkHT_UK7haoxj3SlJEwgSBJwYLCt5Htz6RWUZbzeOVWn8RHaY2Qe2ggr_xcZ0o&oh=00_AQVuFJchulmFgkzCMpDldpjYxP6ApQvdFxzR1jXI6awopA&oe=6B114A60&bitrate=782394&tag=dash_h264-basic-gen2_720p",
         "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m412/AQM3FbgZUtTc2FKAmzKojSLUMv33eVOmW2juLO5ELK_Xk1XxrG_60UeTnDnD-1tXYH7W3JdEQ8ps2K4Xz37W0TeFs3GA6yVNYJuvhEdKKw.mp4?_nc_cat=111&_nc_sid=8bf8fe&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=obVZUQIiD9UQ7kNvwFGuJmM&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjIyOTg2OTg0NzYxMTI3MiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODUsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=EdDvtxqiDaszjMTD_nyIoQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U17e5TJtnEebCYhhSZLXbISWkq8nslsCeHW-vWX46hVZ6yaKEnN-KyBSwRzuDZtfD8oXp3HdYlPQ7o-4syoDi6LNV5gkQwUEqL-UYqJkvCA4fXkWOhpzNaZKNu4&oh=00_AQUk8mGFYYcyQ0fU5wFRjO3eCrUkIPUK4aNWPJqufjKv4g&oe=6B114173&bitrate=213804&tag=sve_sd"
       ],
-      "video_sent": false,
-      "text_sent": false,
-      "status": "failed",
+      "video_sent": true,
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 1,
       "discovered_at": 1795914551,
       "seq": 5,
       "published_at": 1795911665,
       "saved_as": "2175975160461135.mp4",
-      "send_unknown": "video",
       "last_error": "GREEN-API request failed: ConnectionError",
-      "last_attempt": 1795914716
+      "last_attempt": 1795914716,
+      "video_assumed": true,
+      "text_message_id": "3EB040EDF000B832C3B0E3"
     },
     "1654336235533888": {
       "url": "https://www.facebook.com/reel/1654336235533888/",
@@ -121,6 +122,6 @@
     "failures": 0,
     "alerted": false
   },
-  "last_success": 1795914551,
+  "last_success": 1795946789,
   "heartbeat": "2026-W48"
 }
