@@ -228,13 +228,9 @@
       "url": "https://www.facebook.com/reel/40451602761153371/",
       "link": "https://www.facebook.com/reel/40451602761153371/",
       "text": "نهار مع ياسر زيباري و هاكيفاش كيدوز يومو فالفريق الاسباني ❤️",
-      "direct_urls": [
-        "https://video.fhio3-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQNdKKO8L7ByYCwKEIF9IYO0pkIuMCm5BtYHtkdtgNZ6KJoq1EFBdEitFfPViEMaVmg7UnJTGhO0-BRcd6B8sAqHNaG3phaNWXzgUUdM9xgthw.mp4?_nc_cat=111&_nc_oc=AdoGkPZ43FpttX4r4r-o3yVYj2R33SENSLBPSTTQlFQ2wWVNLsQ2AtMBeIGwC7_pTUg&_nc_sid=5e9851&_nc_ht=video.fhio3-1.fna.fbcdn.net&_nc_ohc=ux41iV2IcLoQ7kNvwHiDb-2&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIyMDc1ODg1NDk4NDE0NTQsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTgyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=e42ecd86337c0b49&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8wMUU0M0YxNDQ1NDM0OUJFOUExQUFBNUJDMkU3MTQ2MV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzgxQ0ZFQkQzQ0JENTRBNDZCQkQzMjJBODFGNzZFMTRCX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbcyJa1yPLrBxUCKAJDMywXQGbKp--dsi0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=cDqjhMGW-VdrgZe-JNoLoA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQUx3zXc0qn1CNh3wPTn7GSDxsbNGmAkTawLlpdQZ7C5Fw&oe=6B12B075&bitrate=957536&tag=dash_h264-basic-gen2_720p",
-        "https://video.fhio3-1.fna.fbcdn.net/o1/v/t2/f2/m412/AQPU12cy2iJnhZH91oj4QsmaaKiZjfxTdbqe-TFGyu2frmenTDx5ezfunmOBA3bzMQugrr5GH-QN49QKRujolvzXsotaXzrMG4DmcnLaFQ.mp4?_nc_cat=111&_nc_oc=AdriieGe-pWzhSY3BY7Ke2ctwb5AnJQ2zobw-Ub3zyujNi6wfKtYsy6nlC9iY2v1C_A&_nc_sid=8bf8fe&_nc_ht=video.fhio3-1.fna.fbcdn.net&_nc_ohc=-7OREZku32gQ7kNvwFlCsmL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjIwNzU4ODU0OTg0MTQ1NCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=cDqjhMGW-VdrgZe-JNoLoA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQWkLpPLnP5tBfxkIZFqexs-D1mZsZR4fn9Ewn2kVom__g&oe=6B12C223&bitrate=279589&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796008610,
       "seq": 15,
@@ -249,7 +245,8 @@
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/40451602761153371.mp4",
       "video_size_mb": 105.9,
       "video_message_id": "3EB03E76AECD779EC70F29",
-      "text_message_id": "3EB0C5E6F5D8EAD7AB3891"
+      "text_message_id": "3EB0C5E6F5D8EAD7AB3891",
+      "completed_at": 1796008758
     },
     "1930358474618565": {
       "url": "https://www.facebook.com/reel/1930358474618565/",
@@ -259,13 +256,23 @@
         "https://video.fhio3-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQPYFoG4DpuKwftLhmSsnj79TmLAEYFQUE3B8etOe9pOTX7d3Tbh36ZGslAA-axk9dLv61Oza2X-64VArE6qpULUhW6MnWIx_2KZl7W38nBytw.mp4?_nc_cat=102&_nc_oc=AdqYop95YFToH5fq18ftv8SoyjIDEY7o1iIRZYazREYElFMqX4hHCM06LcPFSACk1Rk&_nc_sid=5e9851&_nc_ht=video.fhio3-1.fna.fbcdn.net&_nc_ohc=JBdEtxR4LPEQ7kNvwH84ruw&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExODE4NTU3MTQzNDY1OTcsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjExLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=a792528c977e8302&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9BMUY4NTZDNUM1M0U0QzcyOTAyNzYwNzdFRTI5QTFDOV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzA3QTkxQjY3MkJBQzQ4MEY5MjlCOUU1OEFGODFEMTM1X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbKmbygh7mZBBUCKAJDMywXQGpjMzMzMzMYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=cDqjhMGW-VdrgZe-JNoLoA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U9NUuwDFTDZI8_J9iTDGHFypgms25kZZO9KzxTCw7ccsiqPU0mS2_PnjNYnnGkD60_l6eU1RsN_ZjQlPid-SuMixgVg40bCYLtlM41OeKxl-ApEjwpelRMo38M0&oh=00_AQVfT2DpkNp9H6Uj-AAs-vZjRixlzc0MWW04A2E8dclhmg&oe=6B12D8EE&bitrate=1083094&tag=dash_h264-basic-gen2_720p",
         "https://video.fhio3-1.fna.fbcdn.net/o1/v/t2/f2/m412/AQMzQSjuMemRMT9Az0SYSgDJP9SGR_DyWAXaHNQ8sCgxUMuEhjTg66KAIN_f-ludiAY8FTR64pnxwCgYKmgoPVbutpX62QM5z-rEWn_xzA.mp4?_nc_cat=101&_nc_oc=AdoyQLrmsPHNnXaqaXSGxUwVST3ktwnZ_K5tk5sZ1cDzQ2aid3JzdCLpNMMTw8fnO7Q&_nc_sid=8bf8fe&_nc_ht=video.fhio3-1.fna.fbcdn.net&_nc_ohc=pueJyoR-kxAQ7kNvwH01mc6&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE4MTg1NTcxNDM0NjU5NywiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTEsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=cDqjhMGW-VdrgZe-JNoLoA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQULJyTl0aTcx8JHbRXaowwJ8mPV62nTrWDXL4199jN5OQ&oe=6B12A5A1&bitrate=238802&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1796008610,
       "seq": 16,
-      "published_at": 1795998807
+      "published_at": 1795998807,
+      "picks": {
+        "top": "top_07.mp4",
+        "outro": "outro_04.mp4",
+        "music": "music_01.mp3",
+        "music_frac": 0.468388,
+        "title": null
+      },
+      "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/1930358474618565.mp4",
+      "video_size_mb": 107.5,
+      "video_message_id": "3EB0A4F106956A70A13CD1"
     },
     "2624389094703684": {
       "url": "https://www.facebook.com/reel/2624389094703684/",
@@ -293,20 +300,22 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_07.mp4",
       "top_03.mp4"
     ],
     "outro": [
-      "outro_04.mp4",
       "outro_06.mp4",
       "outro_03.mp4",
       "outro_01.mp4"
     ],
-    "music": []
+    "music": [
+      "music_04.mp3",
+      "music_02.mp3",
+      "music_03.mp3"
+    ]
   },
   "last_pick": {
-    "top": "top_06.mp4",
-    "outro": "outro_05.mp4",
-    "music": "music_03.mp3"
+    "top": "top_07.mp4",
+    "outro": "outro_04.mp4",
+    "music": "music_01.mp3"
   }
 }
