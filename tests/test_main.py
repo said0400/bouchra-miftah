@@ -49,7 +49,7 @@ class TestConfig(Base):
         self.assertTrue(cfg["facebook_page_url"].startswith("https://"))
 
     def test_invalid_values_rejected(self):
-        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"box_width": 1200}, {"title_box_height": 40}, {"frame_color": "red"}, {"default_titles": []}, {"stack_top_y": 1500}, {"music_volume": 9}, {"cover_seconds": 5}, {"square_tolerance": 2}, {"main_box_size": 1000}, {"max_video_mb": 0}, {"large_video_action": "email"}, {"release_tag": "bad tag"}, {"x264_preset_long": "fastest"}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
+        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"box_width": 1200}, {"api_connect_timeout": 0}, {"api_timeout": -1}, {"send_source_link": "yes"}, {"top_upscale": 1}, {"title_box_height": 40}, {"frame_color": "red"}, {"default_titles": []}, {"stack_top_y": 1500}, {"music_volume": 9}, {"cover_seconds": 5}, {"square_tolerance": 2}, {"main_box_size": 1000}, {"max_video_mb": 0}, {"large_video_action": "email"}, {"release_tag": "bad tag"}, {"x264_preset_long": "fastest"}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
                     {"ambiguous_send_policy": "maybe"}, {"apify_actor": "noslash"}, {"apify_results_limit": 500},
                     {"facebook_page_url": ""}, {"apify_extra_input": []}):
             with self.assertRaises(RuntimeError, msg=str(bad)):
@@ -263,6 +263,7 @@ class TestProcessing(Base):
         if "https://cdn.example/" in t:
             self.n["links"].append(t); return "l"
         self.n["txt"] += 1
+        self.n.setdefault("texts", []).append(t)
         return "t"
 
     def fresh(self, text="Bonjour — مرحبا"):
@@ -293,25 +294,42 @@ class TestProcessing(Base):
         self.assertEqual((self.n["dl"], self.n["vid"], self.n["txt"], it["status"]), (1, 1, 1, "done"))
 
     def test_ambiguous_policies(self):
+        self.assertEqual(m.DEFAULTS["ambiguous_send_policy"], "retry")            # a lost video is worse than a duplicate
+        skip = {**self.cfg, "ambiguous_send_policy": "skip"}
         s, it = self.fresh()
         self.mode["vid"] = m.SendError("timeout", False)
-        m.execute(s, self.cfg, ["k1"])
+        m.execute(s, skip, ["k1"])
         self.assertEqual(it["send_unknown"], "video")
         self.mode["vid"] = None
-        m.execute(s, self.cfg, ["k1"])
-        self.assertTrue(self.n["vid"] == 0 and it["video_assumed"] and it["status"] == "done")
+        m.execute(s, skip, ["k1"])
+        self.assertTrue(self.n["vid"] == 0 and it["video_assumed"] and it["status"] == "done")     # skip: no duplicate
         s, it = self.fresh()
         self.mode["vid"] = m.SendError("timeout", False)
         m.execute(s, self.cfg, ["k1"])
         self.mode["vid"] = None
-        m.execute(s, {**self.cfg, "ambiguous_send_policy": "retry"}, ["k1"])
-        self.assertEqual((self.n["vid"], it["status"]), (1, "done"))
+        m.execute(s, self.cfg, ["k1"])                                                             # default: sent again
+        self.assertEqual((self.n["vid"], it["status"], it.get("video_assumed")), (1, "done", None))
 
     def test_crash_while_pending_is_ambiguous(self):
         s, it = self.fresh()
         it["status"] = "video_send_pending"
-        m.execute(s, self.cfg, ["k1"])
+        m.execute(s, {**self.cfg, "ambiguous_send_policy": "skip"}, ["k1"])
         self.assertEqual((self.n["vid"], it["status"]), (0, "done"))
+        s, it = self.fresh()
+        it["status"] = "video_send_pending"
+        m.execute(s, self.cfg, ["k1"])                                                             # default: send it again
+        self.assertEqual((self.n["vid"], it["status"]), (1, "done"))
+
+    def test_only_the_title_is_sent_as_text_no_link_no_header(self):
+        s, it = self.fresh("Bonjour tout le monde")
+        m.process_one("k1", s, self.cfg)
+        self.assertEqual(self.n["texts"], ["Bonjour tout le monde"])
+        self.assertEqual(self.n["vid"], 1)
+
+    def test_source_link_and_header_only_when_asked(self):
+        s, it = self.fresh("Salut")
+        m.process_one("k1", s, {**self.cfg, "send_source_link": True, "text_message_header": "Titre :"})
+        self.assertEqual(self.n["texts"], ["Titre :\n\nSalut\n\nhttps://f/1"])
 
     def test_time_budget_is_not_a_failure(self):
         s, it = self.fresh()
@@ -781,7 +799,7 @@ class TestAssets(Base):
 
 class TestLayout(Base):
     def test_stack_geometry(self):
-        g = m.layout(120, self.cfg)
+        g = m.layout(120, self.cfg)                                                       # no clip: the whole area
         b = self.cfg["frame_px"]
         self.assertEqual(g["ow"], self.cfg["box_width"] // 2 * 2)
         self.assertLess(g["top_y"] + g["top_oh"], g["title_y"]); self.assertLess(g["title_y"] + g["title_h"], g["main_y"])
@@ -789,15 +807,115 @@ class TestLayout(Base):
         self.assertEqual((g["top_iw"], g["top_ih"], g["main_i"]), (g["ow"] - 2 * b, g["top_oh"] - 2 * b, g["main_o"] - 2 * b))
         self.assertEqual(g["main_o"], self.cfg["main_box_size"])                         # the main video box is a square
         self.assertGreaterEqual(g["cap_y"], g["title_y"]); self.assertLessEqual(g["cap_y"] + 120, g["title_y"] + g["title_h"])
-        for k in ("x", "top_y", "main_x", "main_y", "ow", "top_oh", "cap_y"):
+        for k in ("x", "top_x", "top_y", "main_x", "main_y", "ow", "top_ow", "top_oh", "cap_y", "title_y"):
             self.assertEqual(g[k] % 2, 0, k)
         self.assertLessEqual(abs(g["x"] * 2 + g["ow"] - 1080), 2)
 
+    def test_top_clip_keeps_its_shape_never_cropped_nor_enlarged(self):
+        cfg, b = self.cfg, self.cfg["frame_px"]
+        area_w, area_h = cfg["box_width"] - 2 * b, cfg["top_box_height"] - 2 * b
+        for w, h in ((640, 360), (1920, 1080), (270, 480), (1080, 1080), (1900, 300), (320, 180), (100, 100)):
+            g = m.layout(100, cfg, top_size=(w, h))
+            self.assertLessEqual(g["top_iw"], min(w, area_w), (w, h)); self.assertLessEqual(g["top_ih"], min(h, area_h), (w, h))
+            self.assertAlmostEqual(g["top_iw"] / g["top_ih"], w / h, delta=0.03 * w / h + 0.03)       # same shape: no crop, no stretch
+            self.assertEqual(g["top_y"] + g["top_oh"], g["title_y"] - cfg["box_gap"])                  # sits right above the title
+            self.assertLessEqual(abs(g["top_x"] * 2 + g["top_ow"] - 1080), 2)
+            self.assertGreaterEqual(g["top_y"], cfg["stack_top_y"] - 2)
+        self.assertEqual((m.layout(100, cfg, (320, 180))["top_iw"], m.layout(100, cfg, (320, 180))["top_ih"]), (320, 180))
+        self.assertGreater(m.layout(100, {**cfg, "top_upscale": True}, (320, 180))["top_iw"], 320)     # only when asked
+        a, c = m.layout(100, cfg, (640, 360)), m.layout(100, cfg, (270, 480))
+        self.assertEqual((a["title_y"], a["main_y"]), (c["title_y"], c["main_y"]))                     # nothing else moves
+
     def test_default_config_matches_the_wireframe_proportions(self):
         g = m.layout(100, m.get_cfg())
-        self.assertTrue(300 <= g["top_y"] <= 450)                                         # big free area above, like the sketch
+        self.assertTrue(200 <= g["top_y"] <= 450)                                         # free area above, like the sketch
         self.assertGreater(g["main_y"] + g["main_o"], 1650)
         self.assertLess(g["top_oh"], g["main_o"] / 2)
+
+
+class TestGreenApi(Base):
+    """Real send_video / send_text / api_call; only requests.post is faked."""
+    def setUp(self):
+        super().setUp()
+        env = {"GREEN_API_URL": "https://api.x", "GREEN_API_MEDIA_URL": "https://media.x", "GREEN_API_ID_INSTANCE": "7103",
+               "GREEN_API_TOKEN": "tok123456", "WHATSAPP_PHONE": "212612345678"}
+        p = mock.patch.dict(os.environ, env); p.start(); self.addCleanup(p.stop)
+        s = mock.patch.object(m.time, "sleep", lambda x: None); s.start(); self.addCleanup(s.stop)
+        self.f = self.tmp / "v.mp4"; self.f.write_bytes(b"0" * 1000)
+        self.calls, self.script = [], []
+
+    def post(self, *outcomes):
+        self.script = list(outcomes)
+        def fake(url, **kw):
+            self.calls.append((url, kw))
+            o = self.script.pop(0)
+            if isinstance(o, Exception):
+                raise o
+            return o
+        return mock.patch.object(m.requests, "post", fake)
+
+    OK = staticmethod(lambda: FakeResp(200, {"idMessage": "ID1"}))
+
+    def test_the_video_is_sent_alone_without_the_facebook_link(self):
+        with self.post(self.OK()):
+            self.assertEqual(m.send_video(self.f, self.cfg, "https://www.facebook.com/reel/1/"), "ID1")
+        url, kw = self.calls[0]
+        self.assertEqual(url, "https://media.x/waInstance7103/sendFileByUpload/tok123456")
+        self.assertEqual(kw["data"], {"chatId": "212612345678@c.us"})                  # no caption at all
+        self.assertNotIn("facebook", json.dumps(kw["data"]))
+
+    def test_caption_and_link_only_when_configured(self):
+        with self.post(self.OK(), self.OK()):
+            m.send_video(self.f, {**self.cfg, "send_source_link": True}, "https://fb/1")
+            m.send_video(self.f, {**self.cfg, "send_source_link": True, "video_caption_prefix": "P"}, "https://fb/1")
+        self.assertEqual(self.calls[0][1]["data"]["caption"], "https://fb/1")
+        self.assertEqual(self.calls[1][1]["data"]["caption"], "P https://fb/1")
+
+    def test_text_message_is_exactly_the_title(self):
+        with self.post(self.OK()):
+            m.send_text("Bonjour", self.cfg)
+        url, kw = self.calls[0]
+        self.assertEqual(url, "https://api.x/waInstance7103/sendMessage/tok123456")
+        self.assertEqual(kw["json"], {"chatId": "212612345678@c.us", "message": "Bonjour"})
+
+    def test_long_timeouts_for_slow_uploads(self):
+        self.assertGreaterEqual(m.DEFAULTS["api_connect_timeout"], 60); self.assertGreaterEqual(m.DEFAULTS["api_timeout"], 900)
+        with self.post(self.OK(), self.OK()):
+            m.send_video(self.f, self.cfg, ""); m.send_text("x", self.cfg)
+        for _, kw in self.calls:
+            self.assertEqual(kw["timeout"], (60, 900))
+
+    def test_timeouts_never_exceed_the_remaining_run_time(self):
+        m.DEADLINE = time.time() + 200
+        with self.post(self.OK()):
+            m.send_text("x", self.cfg)
+        self.assertLessEqual(self.calls[0][1]["timeout"][1], 200)
+        m.DEADLINE = time.time() + 5
+        with self.post(self.OK()), self.assertRaises(m.TimeBudgetExceeded):             # refuses to START a send it cannot finish
+            m.send_text("x", self.cfg)
+        self.assertEqual(self.calls, self.calls[:1])
+
+    def test_connection_failures_are_retried_automatically(self):
+        with self.post(m.requests.ConnectTimeout(), m.requests.ConnectTimeout(), self.OK()):
+            self.assertEqual(m.send_text("x", self.cfg), "ID1")
+        self.assertEqual(len(self.calls), 3)
+        self.calls.clear()
+        with self.post(*[m.requests.ConnectTimeout()] * 3), self.assertRaises(m.SendError) as cm:
+            m.send_text("x", self.cfg)
+        self.assertTrue(cm.exception.definite); self.assertEqual(len(self.calls), 3)      # never connected: safe to retry later
+        self.calls.clear()
+        with self.post(m.requests.ConnectTimeout()), self.assertRaises(m.SendError):
+            m.send_text("x", {**self.cfg, "api_connect_retries": 1})
+        self.assertEqual(len(self.calls), 1)
+
+    def test_what_may_have_been_delivered_is_marked_unknown(self):
+        cases = ((m.requests.ReadTimeout(), False), (m.requests.ConnectionError(), False), (FakeResp(500, None, "boom"), False),
+                 (FakeResp(400, None, "bad"), True), (FakeResp(200, {"nope": 1}), False))
+        for outcome, definite in cases:
+            with self.post(outcome), self.assertRaises(m.SendError) as cm:
+                m.send_text("x", self.cfg)
+            self.assertEqual(cm.exception.definite, definite, repr(outcome))
+            self.assertEqual(len(self.calls), 1); self.calls.clear()
 
 
 # ---------------------------------------------------------------- real ffmpeg: the whole design
@@ -821,8 +939,13 @@ class DesignBase(Base):
         self._raw = {}
 
     # ---- builders
-    def clip(self, path, size="320x180", secs=2.0, color=None, tone=None, volume=1.0, halves=None):
-        if halves:                                    # two colours, half of the time each (loop / cut tests)
+    def clip(self, path, size="320x180", secs=2.0, color=None, tone=None, volume=1.0, halves=None, edges=False):
+        if edges:                                     # magenta picture, 12 px edges: red top, green bottom, white left, black right
+            e = "t=fill"
+            vin = ["-f", "lavfi", "-i", f"color=c=magenta:s={size}:r=30:d={secs},"
+                   f"drawbox=x=0:y=0:w=iw:h=12:color=red:{e},drawbox=x=0:y=ih-12:w=iw:h=12:color=lime:{e},"
+                   f"drawbox=x=0:y=0:w=12:h=ih:color=white:{e},drawbox=x=iw-12:y=0:w=12:h=ih:color=black:{e}"]
+        elif halves:                                    # two colours, half of the time each (loop / cut tests)
             c1, c2 = halves
             src = (f"color=c={c1}:s={size}:r=30:d={secs / 2}[a];color=c={c2}:s={size}:r=30:d={secs / 2}[b];"
                    "[a][b]concat=n=2:v=1:a=0")
@@ -906,7 +1029,7 @@ class TestDesign(DesignBase):
         self.outro = self.clip(self.tmp / "outro.mp4", size="270x480", secs=1.5, color="0x00C080", tone=880)
         self.text = "صابيري عرض على أمين مول طون يفطرو بأشهر أكلة كاينة فمدينة مراكش 🇲🇦😅"
         self.cap_h = m.make_caption(self.text, self.tmp / "c.png", self.cfg)
-        self.g = m.layout(self.cap_h, self.cfg)
+        self.g = m.layout(self.cap_h, self.cfg, top_size=(640, 360))
 
     def test_full_timeline_and_every_zone(self):
         out = self.render(self.main, self.text, top=self.top, outro=self.outro, cover=self.cover_png())
@@ -917,13 +1040,13 @@ class TestDesign(DesignBase):
         self.assertEqual((v["width"], v["height"]), (1080, 1920))
         fr = self.frame(out, 0.25).load()
         # frames: yellow frame around your clip and around the main video, which is a square
-        self.assertTrue(near(fr[g["x"] + g["ow"] // 2, g["top_y"] + b // 2], YELLOW), "top frame")
+        self.assertTrue(near(fr[g["top_x"] + g["top_ow"] // 2, g["top_y"] + b // 2], YELLOW), "top frame")
         self.assertTrue(near(fr[g["main_x"] + g["main_o"] // 2, g["main_y"] + b // 2], YELLOW), "main frame, top edge")
         self.assertTrue(near(fr[g["main_x"] + b // 2, g["main_y"] + g["main_o"] // 2], YELLOW), "main frame, left edge")
         self.assertTrue(near(fr[g["main_x"] + g["main_o"] - b // 2 - 1, g["main_y"] + g["main_o"] // 2], YELLOW), "right")
         self.assertTrue(near(fr[g["main_x"] + g["main_o"] // 2, g["main_y"] + g["main_o"] - b // 2 - 1], YELLOW), "bottom")
         # contents
-        self.assertTrue(near(fr[g["x"] + g["ow"] // 2, g["top_y"] + g["top_oh"] // 2], (255, 0, 0)), "your clip (red phase)")
+        self.assertTrue(near(fr[g["top_x"] + g["top_ow"] // 2, g["top_y"] + g["top_oh"] // 2], (255, 0, 0)), "your clip (red phase)")
         self.assertTrue(near(fr[g["main_x"] + g["main_o"] // 2, g["main_y"] + g["main_o"] // 2], MAIN_BLUE), "main video")
         self.assertTrue(near(fr[g["main_x"] + b + 4, g["main_y"] + b + 4], MAIN_BLUE), "square: the picture fills the corners")
         # title: yellow boxes sit in the title zone, not above it and not below it
@@ -939,10 +1062,36 @@ class TestDesign(DesignBase):
         for pt in ((540, 960), (5, 5), (1070, 1910), (540, g["title_y"] + 30)):
             self.assertTrue(near(fo[pt], TEAL), pt)
 
+    def test_your_clip_is_shown_whole_never_cropped_or_enlarged(self):
+        b = self.cfg["frame_px"]
+        cap_h = m.make_caption("Hi", self.tmp / "c2.png", self.cfg)
+        for w, h in ((640, 360), (320, 180), (270, 480), (500, 500)):
+            top = self.clip(self.tmp / f"e{w}x{h}.mp4", size=f"{w}x{h}", secs=1.5, edges=True)
+            out = self.render(self.main, "Hi", name=f"e{w}x{h}_out.mp4", top=top)
+            g = m.layout(cap_h, self.cfg, top_size=(w, h))
+            self.assertLessEqual((g["top_iw"], g["top_ih"]), (w, h))                    # never enlarged
+            fr = self.frame(out, 0.25).load()
+            cx, cy = g["top_x"] + g["top_ow"] // 2, g["top_y"] + g["top_oh"] // 2
+            ix0, iy0 = g["top_x"] + b, g["top_y"] + b
+            self.assertTrue(near(fr[cx, iy0 + 3], (255, 0, 0)), f"{w}x{h}: top edge of the clip is visible (not cropped)")
+            self.assertTrue(near(fr[cx, iy0 + g["top_ih"] - 4], (0, 255, 0)), f"{w}x{h}: bottom edge visible")
+            self.assertTrue(near(fr[ix0 + 3, cy], (255, 255, 255)), f"{w}x{h}: left edge visible")
+            self.assertTrue(near(fr[ix0 + g["top_iw"] - 4, cy], (0, 0, 0), 30), f"{w}x{h}: right edge visible")
+            self.assertTrue(near(fr[cx, cy], (255, 0, 255)))
+            # the yellow frame hugs the clip: right at its border, and nothing yellow just outside
+            self.assertTrue(near(fr[g["top_x"] + b // 2, cy], YELLOW), "frame, left")
+            self.assertTrue(near(fr[g["top_x"] + g["top_ow"] - b // 2 - 1, cy], YELLOW), "frame, right")
+            self.assertTrue(near(fr[cx, g["top_y"] + b // 2], YELLOW), "frame, top")
+            self.assertTrue(near(fr[cx, g["top_y"] + g["top_oh"] - b // 2 - 1], YELLOW), "frame, bottom")
+            self.assertFalse(near(fr[g["top_x"] - 8, cy], YELLOW, 40), "no yellow outside the frame")
+            self.assertFalse(near(fr[cx, g["top_y"] - 8], YELLOW, 40), "no yellow above the frame")
+        small = m.layout(cap_h, self.cfg, top_size=(320, 180))
+        self.assertEqual((small["top_iw"], small["top_ih"]), (320, 180))                # a small clip stays at its own size
+
     def test_your_clip_loops_when_shorter_and_is_cut_when_longer(self):
         out = self.render(self.main, "Hi", top=self.top)                         # 1 s clip over a 3 s video
         g = self.g
-        pt = (g["x"] + g["ow"] // 2, g["top_y"] + g["top_oh"] // 2)
+        pt = (g["top_x"] + g["top_ow"] // 2, g["top_y"] + g["top_oh"] // 2)
         for t, color in ((0.25, (255, 0, 0)), (0.75, (255, 0, 255)), (1.25, (255, 0, 0)), (1.75, (255, 0, 255)),
                          (2.25, (255, 0, 0)), (2.75, (255, 0, 255))):
             self.assertTrue(near(self.frame(out, t).load()[pt], color), t)
