@@ -114,24 +114,22 @@
       "link": "https://www.facebook.com/share/v/1AKxTsdihc/",
       "text": "Hhhhhhhhhhhhhhhhhhhhh",
       "direct_urls": [],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "failed",
-      "attempts": 1,
-      "discovered_at": 1796000409,
-      "seq": 10,
+      "status": "video_sent",
+      "attempts": 0,
+      "discovered_at": 1796001493,
+      "seq": 11,
       "source": "manual",
       "picks": {
-        "top": "top_05.mp4",
-        "outro": "outro_06.mp4",
-        "music": "music_03.mp3",
-        "music_frac": 0.965767,
+        "top": "top_10.mp4",
+        "outro": "outro_01.mp4",
+        "music": "music_02.mp3",
+        "music_frac": 0.163508,
         "title": null
       },
       "saved_as": "5aecab58cf94f155.mp4",
-      "send_unknown": "video",
-      "last_error": "GREEN-API request failed: ConnectionError",
-      "last_attempt": 1796000574
+      "video_message_id": "3EB022BFFAE822EB5B13B1"
     },
     "2264408794129893": {
       "url": "https://www.facebook.com/reel/2264408794129893/",
@@ -182,7 +180,7 @@
       "completed_at": 1795983711
     }
   },
-  "next_seq": 11,
+  "next_seq": 12,
   "health": {
     "failures": 0,
     "alerted": false
@@ -191,7 +189,6 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_10.mp4",
       "top_09.mp4",
       "top_02.mp4",
       "top_06.mp4",
@@ -199,14 +196,17 @@
       "top_03.mp4"
     ],
     "outro": [
-      "outro_01.mp4",
       "outro_03.mp4"
     ],
-    "music": []
+    "music": [
+      "music_04.mp3",
+      "music_01.mp3",
+      "music_03.mp3"
+    ]
   },
   "last_pick": {
-    "top": "top_05.mp4",
-    "outro": "outro_06.mp4",
-    "music": "music_03.mp3"
+    "top": "top_10.mp4",
+    "outro": "outro_01.mp4",
+    "music": "music_02.mp3"
   }
 }
