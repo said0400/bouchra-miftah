@@ -197,10 +197,9 @@
       "url": "https://www.facebook.com/share/v/1SDt9XM3vP/",
       "link": "https://www.facebook.com/share/v/1SDt9XM3vP/",
       "text": "زوز فلوغ جرب يساوب الطنجية فالغابة بطريقتو الخاصة 😅",
-      "direct_urls": [],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796003328,
       "seq": 13,
@@ -215,7 +214,8 @@
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/3a4fe3e1fdd3b35d.mp4",
       "video_size_mb": 503.7,
       "video_message_id": "3EB0453E7B0C8D885135A5",
-      "text_message_id": "3EB042F2096069845058D8"
+      "text_message_id": "3EB042F2096069845058D8",
+      "completed_at": 1796003629
     }
   },
   "next_seq": 14,
