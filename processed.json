@@ -81,8 +81,8 @@
       "text": "Hhhhhhhhhhhhhhhhhhhhh",
       "direct_urls": [],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796003749,
       "seq": 14,
@@ -96,7 +96,8 @@
       },
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/2175975160461135.mp4",
       "video_size_mb": 106.4,
-      "video_message_id": "3EB0414376479D5C53176B"
+      "video_message_id": "3EB0414376479D5C53176B",
+      "text_message_id": "3EB005E7B87E815FCDE179"
     },
     "1654336235533888": {
       "url": "https://www.facebook.com/reel/1654336235533888/",
