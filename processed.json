@@ -276,13 +276,9 @@
       "url": "https://www.facebook.com/reel/2624389094703684/",
       "link": "https://www.facebook.com/reel/2624389094703684/",
       "text": "أيمن سينباي طلع بالصدفة مع فاروق لأول مرة فمنصة جديدة 😅",
-      "direct_urls": [
-        "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQM0suXsTELVzzjkiu2NLZX-3oEyLoYOOdJ_TWnrSvRj6Tq4Vnx5m_56_4ISQSjNrVVBL7I0QGLaBCzT0YTWNyOPLlyLgw-xlM0NYT_lWl82Fw.mp4?_nc_cat=109&_nc_sid=5e9851&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=RYit2I3x0ckQ7kNvwHpPA3P&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExMjk5OTg1Nzk2Njc3NTQsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6Mjc1LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=cb5fba85d9871da6&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9BN0VGMzQyMTQ0ODk0QkRFOEY4RDQ4RUIyMEMwQ0YyRl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzA1RDczRjE1MDE3RTRBRjNBRENCMTRDRjlFNkU1QTFDX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbUzIC_ye6BBBUCKAJDMywXQHEyp--dsi0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=GqYCBAJwsDnicjSTpbvzlw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U2Zb6anjXnMUv1hZxwDUO_Eh1Lg53zBfPLNTipknqk3v9per5xD-M5hwwQEtRHG38AspCcHpTPlq4XswHWCIm5dbF_QSFtH6fjou25JdDKWDKzf6VWqXZy5tGQk&oh=00_AQVDwIiaXgyIV5C5br90g560npvtpdJ4NHeFmOnKqSPXEQ&oe=6B12CED7&bitrate=777007&tag=dash_h264-basic-gen2_720p",
-        "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQN1SyLIBQMolkWBHcHQanBKcjC32nEFZ80IInjpFsNX0Lc7yaj_rFpnA_ZhpY89jsm6CGK5T09ajmnelDbe5UmFJ21nxmEI4738yKE1HQ.mp4?_nc_cat=110&_nc_sid=8bf8fe&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=Rl_JS0euMBUQ7kNvwFAEL7W&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTEyOTk5ODU3OTY2Nzc1NCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyNzUsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=GqYCBAJwsDnicjSTpbvzlw&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQUK31XDQWScuDlX7RpyJ4vGZJqKlkZkt-oR-iW8MPusMA&oe=6B12BA9C&bitrate=217313&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796008610,
       "seq": 17,
@@ -297,7 +293,8 @@
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/2624389094703684.mp4",
       "video_size_mb": 118.0,
       "video_message_id": "3EB0A2DF719478EB0FE869",
-      "text_message_id": "3EB0CFA83448378FA2679E"
+      "text_message_id": "3EB0CFA83448378FA2679E",
+      "completed_at": 1796009019
     }
   },
   "next_seq": 18,
