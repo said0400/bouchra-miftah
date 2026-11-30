@@ -80,6 +80,7 @@ DEFAULTS = {
     "max_source_seconds": 600,
     "max_download_height": 1080,
     "max_video_mb": 100,
+    "upload_fallback_link_mb": 20,
     "large_video_action": "link",
     "large_video_message": "الفيديو أكبر من حد واتساب ({size} MB)، حمّله من هنا:",
     "release_tag": "videos",
@@ -133,7 +134,7 @@ POSITIVE = ("apify_results_limit", "apify_timeout_seconds", "latest_count", "max
             "max_whatsapp_text_chars")
 NON_NEGATIVE = ("apify_newer_than_hours", "apify_max_charge_usd", "retry_backoff_minutes",
                 "min_item_seconds", "release_keep_days", "music_volume", "cover_seconds", "frame_px",
-                "box_gap", "stack_top_y", "square_tolerance", "caption_max_words")
+                "box_gap", "stack_top_y", "square_tolerance", "caption_max_words", "upload_fallback_link_mb")
 PRESETS = ("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow")
 CHOICES = {
     "ambiguous_send_policy": ("skip", "retry"),
@@ -1385,7 +1386,9 @@ def api_call(method, payload, cfg, upload=None):
             LOG.warning("GREEN-API connect timeout (try %d/%d) - trying again", attempt, tries)
             time.sleep(min(5 * attempt, max(time_left() - 60, 0)))
         except requests.RequestException as ex:
-            raise SendError("GREEN-API request failed: " + type(ex).__name__, False) from None
+            size = f" while sending {pathlib.Path(upload).stat().st_size / 1e6:.1f} MB" if upload else ""
+            raise SendError(f"GREEN-API request failed after {time.time() - started:.0f} s{size}: "
+                            f"{type(ex).__name__}: {redact(str(ex))[:240]}", False) from None
     if upload:
         LOG.info("GREEN-API upload finished in %.0f s (%.1f MB)", time.time() - started,
                  pathlib.Path(upload).stat().st_size / 1e6)
@@ -1417,6 +1420,37 @@ def title_message(cfg, text, link) -> str:
     if cfg["send_source_link"] and link:
         body += "\n\n" + link
     return body
+
+
+def upload_fallback(out, item, state, key, cfg, error) -> bool:
+    """The direct upload to GREEN-API failed for a BIG file: put it on GitHub and send the link instead."""
+    mb = out.stat().st_size / 1e6
+    if cfg["large_video_action"] != "link" or cfg["upload_fallback_link_mb"] <= 0 or mb < cfg["upload_fallback_link_mb"]:
+        return False
+    LOG.warning("direct upload of %.0f MB failed (%s) -> sending a download link instead", mb, redact(str(error))[:260])
+    try:
+        item["video_url"] = release_upload(out, re.sub(r"[^\w.-]", "_", str(key)) + ".mp4", cfg)
+    except TimeBudgetExceeded:
+        raise
+    except Exception as ex:
+        LOG.warning("the download link failed too: %s", redact(str(ex))[:160])
+        return False
+    item["video_size_mb"] = round(mb, 1)
+    persist(state)
+    return True
+
+
+def warn_media_host():
+    """Uploads must go to the *media* host; on the API host big files are usually cut off mid-upload."""
+    api = os.environ.get("GREEN_API_URL", "").strip().rstrip("/")
+    media = os.environ.get("GREEN_API_MEDIA_URL", "").strip().rstrip("/")
+    if not media:
+        LOG.warning("GREEN_API_MEDIA_URL is not set: uploads go to the API host, which usually cuts big files off")
+    elif media == api:
+        LOG.warning("GREEN_API_MEDIA_URL is the same as GREEN_API_URL: it must be the media address "
+                    "(shown in the GREEN-API console as mediaUrl, e.g. https://7103.media.greenapi.com)")
+    elif "media" not in media.lower():
+        LOG.warning("GREEN_API_MEDIA_URL does not look like a media address (check mediaUrl in the GREEN-API console)")
 
 
 def send_video(file, cfg, link):
@@ -1621,12 +1655,14 @@ def process_one(key, state, cfg):
                     try:
                         msgid = send_video(out, cfg, link)
                     except SendError as ex:
-                        if not ex.definite:
-                            item["send_unknown"] = "video"
-                        raise
-                    item.update(video_sent=True, video_message_id=msgid, status="video_sent")
-                    persist(state)
-                    checkpoint(cfg, "video sent " + key)
+                        if not upload_fallback(out, item, state, key, cfg, ex):     # big file: send the link instead
+                            if not ex.definite:
+                                item["send_unknown"] = "video"
+                            raise
+                    else:
+                        item.update(video_sent=True, video_message_id=msgid, status="video_sent")
+                        persist(state)
+                        checkpoint(cfg, "video sent " + key)
         if item.get("video_url") and not item.get("video_sent"):
             item["status"] = "video_send_pending"; persist(state)
             note = cfg["large_video_message"].replace("{size}", str(item.get("video_size_mb", "?")))
@@ -1890,6 +1926,8 @@ def main(argv=None) -> int:
         LOG.info("DRY RUN: nothing will be sent; state copy at %s", tmp)
     if not args.list:
         warn_missing_assets(cfg)
+    if not (args.list or args.dry_run):
+        warn_media_host()
     if manual:
         return run_manual(cfg, args.urls, args.text, args.force)
     return run(cfg)
