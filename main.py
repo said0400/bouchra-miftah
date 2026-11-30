@@ -99,9 +99,9 @@ DEFAULTS = {
     "frame_px": 6,
     "frame_color": "#FFD400",
     "box_gap": 10,
-    "stack_top_y": 270,
-    "top_box_height": 330,
-    "top_upscale": False,
+    "stack_top_y": 40,
+    "top_box_height": 560,
+    "top_upscale": True,
     "title_box_height": 180,
     "main_box_size": 950,
     "square_tolerance": 0.12,
@@ -984,9 +984,10 @@ def detect_black_bars(src, dur, w, h):
 
 def layout(cap_h, cfg, top_size=None):
     """Geometry (even numbers) of the stack: [your video] / [title] / [main square], each frame included.
-    `top_size` = (width, height) of your clip. It is shown WHOLE with its own aspect ratio: never cropped, and
-    never enlarged unless `top_upscale` is on (it is only shrunk when it does not fit the area). The frame hugs
-    the clip and the clip sits right above the title. Without a clip the area is simply left empty."""
+    `top_size` = (width, height) of your clip. It is shown WHOLE with its own aspect ratio: never cropped. With
+    `top_upscale` (default) it is enlarged as far as the area allows - up to the full width of the boxes - and
+    without it a clip is only ever shrunk. The frame hugs the clip and the clip sits right above the title.
+    Without a clip the area is simply left empty."""
     b = int(cfg["frame_px"])
     ow = int(cfg["box_width"]) // 2 * 2
     area_h = int(cfg["top_box_height"]) // 2 * 2
