@@ -329,8 +329,8 @@
         "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQO8R3LHy9bII880MKju3G-vGdHn_tmjnsJERgEk3mPT5eWV7gwlvYJsDlWCZDNiE5-xz5F3iPNMD5ilXWJCkrSxu0rfrBuLDv-5FxXg_w.mp4?_nc_cat=100&_nc_sid=8bf8fe&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=xBd9z2gBooEQ7kNvwGKSPvL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTcwMTMzOTUzODA0NjAzMiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjo0MzYsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=msLTZcEmZgsmMOqEb7vGFQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQVz7hFyybTMrjYGyRHZZ9x5HBMpxjkbYFDlpwXj2ueQsw&oe=6B136FAA&bitrate=250709&tag=sve_sd"
       ],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796051268,
       "seq": 19,
@@ -344,7 +344,8 @@
       },
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/1510557074471377.mp4",
       "video_size_mb": 273.1,
-      "video_message_id": "3EB0C1545B6CD14F080EB9"
+      "video_message_id": "3EB0C1545B6CD14F080EB9",
+      "text_message_id": "3EB0FC426B5D40A5EE1FB2"
     }
   },
   "next_seq": 20,
