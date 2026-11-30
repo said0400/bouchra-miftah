@@ -192,9 +192,32 @@
       "seq": 12,
       "source": "manual",
       "last_error": "video longer than max_source_seconds (600s)"
+    },
+    "3a4fe3e1fdd3b35d": {
+      "url": "https://www.facebook.com/share/v/1SDt9XM3vP/",
+      "link": "https://www.facebook.com/share/v/1SDt9XM3vP/",
+      "text": "زوز فلوغ جرب يساوب الطنجية فالغابة بطريقتو الخاصة 😅",
+      "direct_urls": [],
+      "video_sent": true,
+      "text_sent": false,
+      "status": "video_sent",
+      "attempts": 0,
+      "discovered_at": 1796003328,
+      "seq": 13,
+      "source": "manual",
+      "picks": {
+        "top": "top_09.mp4",
+        "outro": "outro_03.mp4",
+        "music": "music_04.mp3",
+        "music_frac": 0.709232,
+        "title": null
+      },
+      "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/3a4fe3e1fdd3b35d.mp4",
+      "video_size_mb": 503.7,
+      "video_message_id": "3EB0453E7B0C8D885135A5"
     }
   },
-  "next_seq": 13,
+  "next_seq": 14,
   "health": {
     "failures": 0,
     "alerted": false
@@ -203,24 +226,20 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_09.mp4",
       "top_02.mp4",
       "top_06.mp4",
       "top_07.mp4",
       "top_03.mp4"
     ],
-    "outro": [
-      "outro_03.mp4"
-    ],
+    "outro": [],
     "music": [
-      "music_04.mp3",
       "music_01.mp3",
       "music_03.mp3"
     ]
   },
   "last_pick": {
-    "top": "top_10.mp4",
-    "outro": "outro_01.mp4",
-    "music": "music_02.mp3"
+    "top": "top_09.mp4",
+    "outro": "outro_03.mp4",
+    "music": "music_04.mp3"
   }
 }
