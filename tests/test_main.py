@@ -49,7 +49,7 @@ class TestConfig(Base):
         self.assertTrue(cfg["facebook_page_url"].startswith("https://"))
 
     def test_invalid_values_rejected(self):
-        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"box_width": 1200}, {"api_connect_timeout": 0}, {"api_timeout": -1}, {"send_source_link": "yes"}, {"top_upscale": 1}, {"title_box_height": 40}, {"frame_color": "red"}, {"default_titles": []}, {"stack_top_y": 1500}, {"music_volume": 9}, {"cover_seconds": 5}, {"square_tolerance": 2}, {"main_box_size": 1000}, {"max_video_mb": 0}, {"large_video_action": "email"}, {"release_tag": "bad tag"}, {"x264_preset_long": "fastest"}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
+        for bad in ({"caption_font_min": 200}, {"accent_color": "yellow"}, {"box_width": 1200}, {"api_connect_timeout": 0}, {"upload_fallback_link_mb": -1}, {"api_timeout": -1}, {"send_source_link": "yes"}, {"top_upscale": 1}, {"title_box_height": 40}, {"frame_color": "red"}, {"default_titles": []}, {"stack_top_y": 1500}, {"music_volume": 9}, {"cover_seconds": 5}, {"square_tolerance": 2}, {"main_box_size": 1000}, {"max_video_mb": 0}, {"large_video_action": "email"}, {"release_tag": "bad tag"}, {"x264_preset_long": "fastest"}, {"max_attempts": "5"}, {"min_item_seconds": 99999},
                     {"ambiguous_send_policy": "maybe"}, {"apify_actor": "noslash"}, {"apify_results_limit": 500},
                     {"facebook_page_url": ""}, {"apify_extra_input": []}):
             with self.assertRaises(RuntimeError, msg=str(bad)):
@@ -471,6 +471,40 @@ class TestProcessing(Base):
         self.assertTrue(all(x != y for x, y in zip(titles, titles[1:])), titles)
         self.assertEqual(set(titles), set(self.cfg["default_titles"]))
         self.assertEqual(sorted(titles[:3]), sorted(self.cfg["default_titles"]))   # a full cycle uses each once
+
+    SMALL_LIMIT = {"upload_fallback_link_mb": 0.00005}     # 50 bytes: the 100-byte test file counts as "big"
+
+    def test_failed_upload_of_a_big_file_falls_back_to_a_download_link(self):
+        s, it = self.fresh()
+        self.mode["vid"] = m.SendError("GREEN-API request failed after 61 s while sending 93.5 MB: ConnectionError", False)
+        with mock.patch.object(m, "release_upload", lambda p, name, c: "https://cdn.example/k1.mp4"):
+            m.process_one("k1", s, {**self.cfg, **self.SMALL_LIMIT})
+        self.assertEqual((self.n["vid"], len(self.n["links"]), it["status"], it["video_sent"]), (0, 1, "done", True))
+        self.assertNotIn("send_unknown", it)
+        self.assertEqual(self.n["renders"], [True])                                    # the video was NOT rendered again
+        self.assertIn("https://cdn.example/k1.mp4", self.n["links"][0])
+
+    def test_no_fallback_when_it_cannot_help_or_is_switched_off(self):
+        err = m.SendError("GREEN-API request failed after 61 s: ConnectionError", False)
+        for name, cfg in (("small file", self.cfg), ("disabled", {**self.cfg, "upload_fallback_link_mb": 0}),
+                          ("compress mode", {**self.cfg, **self.SMALL_LIMIT, "large_video_action": "compress"})):
+            s, it = self.fresh()
+            self.mode["vid"] = err
+            with mock.patch.object(m, "release_upload", side_effect=AssertionError("uploaded")):
+                m.execute(s, cfg, ["k1"])
+            self.assertEqual((it["status"], it.get("send_unknown"), self.n["links"]), ("failed", "video", []), name)
+
+    def test_if_the_link_fails_too_the_original_error_is_kept_and_the_video_is_retried(self):
+        s, it = self.fresh()
+        self.mode["vid"] = m.SendError("GREEN-API request failed: ConnectionError", False)
+        cfg = {**self.cfg, **self.SMALL_LIMIT}
+        with mock.patch.object(m, "release_upload", side_effect=RuntimeError("no token")):
+            m.execute(s, cfg, ["k1"])
+        self.assertEqual((it["status"], it["send_unknown"], it.get("video_url")), ("failed", "video", None))
+        self.assertIn("ConnectionError", it["last_error"])
+        self.mode["vid"] = None
+        m.execute(s, cfg, ["k1"])                                                      # default policy: sent again
+        self.assertEqual((it["status"], self.n["vid"]), ("done", 1))
 
     def test_too_long_video_skipped(self):
         s, it = self.fresh()
@@ -907,6 +941,27 @@ class TestGreenApi(Base):
         with self.post(m.requests.ConnectTimeout()), self.assertRaises(m.SendError):
             m.send_text("x", {**self.cfg, "api_connect_retries": 1})
         self.assertEqual(len(self.calls), 1)
+
+    def test_failure_message_says_what_happened_without_leaking_secrets(self):
+        err = m.requests.ConnectionError("('Connection aborted.', BrokenPipeError(32, 'Broken pipe')) "
+                                         "/waInstance7103/sendFileByUpload/tok123456")
+        with self.post(err), self.assertRaises(m.SendError) as cm:
+            m.send_video(self.f, self.cfg, "")
+        msg = str(cm.exception)
+        for needle in ("ConnectionError", "BrokenPipeError", "MB", " s "):
+            self.assertIn(needle, msg)
+        self.assertNotIn("tok123456", msg); self.assertNotIn("7103/sendFile", msg.replace("waInstance7103/sendFileByUpload/***", ""))
+        self.assertFalse(cm.exception.definite)
+
+    def test_media_host_warnings(self):
+        def warnings(env):
+            with mock.patch.dict(os.environ, env), self.assertLogs("fbbot", "WARNING") as cm:
+                m.LOG.warning("marker"); m.warn_media_host()
+            return [r for r in cm.output if "marker" not in r]
+        self.assertEqual(warnings({"GREEN_API_MEDIA_URL": "https://7103.media.greenapi.com", "GREEN_API_URL": "https://7103.api.greenapi.com"}), [])
+        self.assertEqual(len(warnings({"GREEN_API_MEDIA_URL": ""})), 1)
+        self.assertEqual(len(warnings({"GREEN_API_MEDIA_URL": "https://api.x", "GREEN_API_URL": "https://api.x"})), 1)
+        self.assertEqual(len(warnings({"GREEN_API_MEDIA_URL": "https://7103.api.greenapi.com", "GREEN_API_URL": "https://other.x"})), 1)
 
     def test_what_may_have_been_delivered_is_marked_unknown(self):
         cases = ((m.requests.ReadTimeout(), False), (m.requests.ConnectionError(), False), (FakeResp(500, None, "boom"), False),
