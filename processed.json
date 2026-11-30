@@ -324,13 +324,9 @@
       "url": "https://www.facebook.com/reel/1510557074471377/",
       "link": "https://www.facebook.com/reel/1510557074471377/",
       "text": "زوز فلوغ قرر يبدا يتريني ببرنامج رياضي من نوعه الخاص 😅",
-      "direct_urls": [
-        "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQP85Si6V-AQbgodEMYo6nkwJeFgyRdPBjRThIsxtbcBQuDOxJoJO_nFdDAIGE1ceKyRWyWlmiFw2tIHIY5mpiwemnCEjiKN6KxvpJp3Nr_GFA.mp4?_nc_cat=102&_nc_sid=5e9851&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=xTg80sIoecsQ7kNvwGM4-Ov&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE3MDEzMzk1MzgwNDYwMzIsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6NDM2LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=96fe17b3f2226f80&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8wRDBDOTZBMDQ5OEM0NkQ5Qjg5RDYwREI2QUE3MEZCQl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzAzQ0E0Q0Y5RkNFRDQxMDU4MkQxQjE2N0Q4Q0YxNUUyX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACag8fWs_9aFBhUCKAJDMywXQHtMzMzMzM0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=msLTZcEmZgsmMOqEb7vGFQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=Uwz3rJpkttTwB6kHv0-3jPKJr0RIQbZYgZP9lsgz49ATFn9OenryvUdlYazMwBYqpVuWXZyZ8Wy3kWjNj2fy5rb7js60G2sKFp1qNtatxGINCkM8-7bIlt-gq3Q&oh=00_AQVZfSE9hGT4r6eR9rd2-eMlUaoTUnesEh9sujAFyccdRw&oe=6B136E86&bitrate=1296211&tag=dash_h264-basic-gen2_720p",
-        "https://video-lax3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQO8R3LHy9bII880MKju3G-vGdHn_tmjnsJERgEk3mPT5eWV7gwlvYJsDlWCZDNiE5-xz5F3iPNMD5ilXWJCkrSxu0rfrBuLDv-5FxXg_w.mp4?_nc_cat=100&_nc_sid=8bf8fe&_nc_ht=video-lax3-1.xx.fbcdn.net&_nc_ohc=xBd9z2gBooEQ7kNvwGKSPvL&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTcwMTMzOTUzODA0NjAzMiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjo0MzYsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=msLTZcEmZgsmMOqEb7vGFQ&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQVz7hFyybTMrjYGyRHZZ9x5HBMpxjkbYFDlpwXj2ueQsw&oe=6B136FAA&bitrate=250709&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796051268,
       "seq": 19,
@@ -345,7 +341,8 @@
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/1510557074471377.mp4",
       "video_size_mb": 273.1,
       "video_message_id": "3EB0C1545B6CD14F080EB9",
-      "text_message_id": "3EB0FC426B5D40A5EE1FB2"
+      "text_message_id": "3EB0FC426B5D40A5EE1FB2",
+      "completed_at": 1796051681
     }
   },
   "next_seq": 20,
