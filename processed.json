@@ -179,9 +179,22 @@
       "video_message_id": "3EB0BBB42ABA6470482DDA",
       "text_message_id": "3EB0FC80A9E11D287888A0",
       "completed_at": 1795983711
+    },
+    "c738b9915707501e": {
+      "url": "https://www.facebook.com/share/v/1EDEooNaRG/",
+      "link": "https://www.facebook.com/share/v/1EDEooNaRG/",
+      "text": "مامبا فيت جرب يطيب بيتزا لأول مرة مع مرتو وها شنو وقع فالأخير 😅",
+      "video_sent": false,
+      "text_sent": false,
+      "status": "skipped",
+      "attempts": 0,
+      "discovered_at": 1796002924,
+      "seq": 12,
+      "source": "manual",
+      "last_error": "video longer than max_source_seconds (600s)"
     }
   },
-  "next_seq": 12,
+  "next_seq": 13,
   "health": {
     "failures": 0,
     "alerted": false
