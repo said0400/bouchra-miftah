@@ -845,26 +845,35 @@ class TestLayout(Base):
             self.assertEqual(g[k] % 2, 0, k)
         self.assertLessEqual(abs(g["x"] * 2 + g["ow"] - 1080), 2)
 
-    def test_top_clip_keeps_its_shape_never_cropped_nor_enlarged(self):
+    def test_top_clip_is_as_large_as_possible_but_never_cropped_or_stretched(self):
         cfg, b = self.cfg, self.cfg["frame_px"]
         area_w, area_h = cfg["box_width"] - 2 * b, cfg["top_box_height"] - 2 * b
-        for w, h in ((640, 360), (1920, 1080), (270, 480), (1080, 1080), (1900, 300), (320, 180), (100, 100)):
+        for w, h in ((640, 360), (1920, 1080), (270, 480), (1080, 1080), (1900, 300), (320, 180), (100, 100), (400, 300)):
             g = m.layout(100, cfg, top_size=(w, h))
-            self.assertLessEqual(g["top_iw"], min(w, area_w), (w, h)); self.assertLessEqual(g["top_ih"], min(h, area_h), (w, h))
-            self.assertAlmostEqual(g["top_iw"] / g["top_ih"], w / h, delta=0.03 * w / h + 0.03)       # same shape: no crop, no stretch
-            self.assertEqual(g["top_y"] + g["top_oh"], g["title_y"] - cfg["box_gap"])                  # sits right above the title
+            self.assertLessEqual(g["top_iw"], area_w, (w, h)); self.assertLessEqual(g["top_ih"], area_h, (w, h))   # fits its area
+            self.assertAlmostEqual(g["top_iw"] / g["top_ih"], w / h, delta=0.03 * w / h + 0.03)                    # same shape
+            self.assertTrue(g["top_iw"] >= area_w - 2 or g["top_ih"] >= area_h - 2, (w, h))                       # as large as it can be
+            self.assertEqual(g["top_y"] + g["top_oh"], g["title_y"] - cfg["box_gap"])                              # right above the title
             self.assertLessEqual(abs(g["top_x"] * 2 + g["top_ow"] - 1080), 2)
-            self.assertGreaterEqual(g["top_y"], cfg["stack_top_y"] - 2)
-        self.assertEqual((m.layout(100, cfg, (320, 180))["top_iw"], m.layout(100, cfg, (320, 180))["top_ih"]), (320, 180))
-        self.assertGreater(m.layout(100, {**cfg, "top_upscale": True}, (320, 180))["top_iw"], 320)     # only when asked
-        a, c = m.layout(100, cfg, (640, 360)), m.layout(100, cfg, (270, 480))
-        self.assertEqual((a["title_y"], a["main_y"]), (c["title_y"], c["main_y"]))                     # nothing else moves
+            self.assertGreaterEqual(g["top_y"], 20)                                                                # inside the screen
+        wide = m.layout(100, cfg, top_size=(1280, 720))
+        self.assertEqual(wide["top_ow"], wide["ow"])                       # a 16:9 clip reaches the full width of the main video
+        self.assertEqual(wide["top_x"], wide["x"])
+        a_, c_ = m.layout(100, cfg, (640, 360)), m.layout(100, cfg, (270, 480))
+        self.assertEqual((a_["title_y"], a_["main_y"]), (c_["title_y"], c_["main_y"]))                           # nothing else moves
+
+    def test_without_upscale_a_small_clip_keeps_its_own_size(self):
+        cfg = {**self.cfg, "top_upscale": False}
+        g = m.layout(100, cfg, (320, 180))
+        self.assertEqual((g["top_iw"], g["top_ih"]), (320, 180))
+        g = m.layout(100, cfg, (1920, 1080))                               # a big one is still shrunk to fit
+        self.assertLessEqual(g["top_iw"], cfg["box_width"] - 2 * cfg["frame_px"])
 
     def test_default_config_matches_the_wireframe_proportions(self):
         g = m.layout(100, m.get_cfg())
-        self.assertTrue(200 <= g["top_y"] <= 450)                                         # free area above, like the sketch
+        self.assertTrue(20 <= g["top_y"] <= 450)
         self.assertGreater(g["main_y"] + g["main_o"], 1650)
-        self.assertLess(g["top_oh"], g["main_o"] / 2)
+        self.assertLess(g["top_oh"], g["main_o"])
 
 
 class TestGreenApi(Base):
@@ -1117,14 +1126,13 @@ class TestDesign(DesignBase):
         for pt in ((540, 960), (5, 5), (1070, 1910), (540, g["title_y"] + 30)):
             self.assertTrue(near(fo[pt], TEAL), pt)
 
-    def test_your_clip_is_shown_whole_never_cropped_or_enlarged(self):
+    def test_your_clip_is_shown_whole_and_as_large_as_possible(self):
         b = self.cfg["frame_px"]
         cap_h = m.make_caption("Hi", self.tmp / "c2.png", self.cfg)
         for w, h in ((640, 360), (320, 180), (270, 480), (500, 500)):
             top = self.clip(self.tmp / f"e{w}x{h}.mp4", size=f"{w}x{h}", secs=1.5, edges=True)
             out = self.render(self.main, "Hi", name=f"e{w}x{h}_out.mp4", top=top)
             g = m.layout(cap_h, self.cfg, top_size=(w, h))
-            self.assertLessEqual((g["top_iw"], g["top_ih"]), (w, h))                    # never enlarged
             fr = self.frame(out, 0.25).load()
             cx, cy = g["top_x"] + g["top_ow"] // 2, g["top_y"] + g["top_oh"] // 2
             ix0, iy0 = g["top_x"] + b, g["top_y"] + b
@@ -1138,10 +1146,15 @@ class TestDesign(DesignBase):
             self.assertTrue(near(fr[g["top_x"] + g["top_ow"] - b // 2 - 1, cy], YELLOW), "frame, right")
             self.assertTrue(near(fr[cx, g["top_y"] + b // 2], YELLOW), "frame, top")
             self.assertTrue(near(fr[cx, g["top_y"] + g["top_oh"] - b // 2 - 1], YELLOW), "frame, bottom")
-            self.assertFalse(near(fr[g["top_x"] - 8, cy], YELLOW, 40), "no yellow outside the frame")
             self.assertFalse(near(fr[cx, g["top_y"] - 8], YELLOW, 40), "no yellow above the frame")
-        small = m.layout(cap_h, self.cfg, top_size=(320, 180))
-        self.assertEqual((small["top_iw"], small["top_ih"]), (320, 180))                # a small clip stays at its own size
+            if g["top_x"] > 20:
+                self.assertFalse(near(fr[g["top_x"] - 8, cy], YELLOW, 40), "no yellow beside the frame")
+        # a 16:9 clip is as wide as the main video's frame, whatever its own size is
+        g = m.layout(cap_h, self.cfg, top_size=(320, 180))
+        self.assertEqual((g["top_ow"], g["top_x"]), (g["ow"], g["x"]))
+        # ... and with top_upscale off a small clip keeps its own size
+        small = m.layout(cap_h, {**self.cfg, "top_upscale": False}, top_size=(320, 180))
+        self.assertEqual((small["top_iw"], small["top_ih"]), (320, 180))
 
     def test_your_clip_loops_when_shorter_and_is_cut_when_longer(self):
         out = self.render(self.main, "Hi", top=self.top)                         # 1 s clip over a 3 s video
