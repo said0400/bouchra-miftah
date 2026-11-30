@@ -66,14 +66,16 @@ DEFAULTS = {
     "state_max_items": 500,
     "max_attempts": 5,
     "retry_backoff_minutes": 60,
-    "ambiguous_send_policy": "skip",
+    "ambiguous_send_policy": "retry",
     "checkpoint_push": True,
     "alert_after_failures": 3,
     "run_deadline_minutes": 135,
     "min_item_seconds": 240,
     "download_timeout_seconds": 900,
     "ffmpeg_timeout": 5400,
-    "api_timeout": 300,
+    "api_timeout": 900,
+    "api_connect_timeout": 60,
+    "api_connect_retries": 3,
     "max_source_mb": 500,
     "max_source_seconds": 600,
     "max_download_height": 1080,
@@ -96,8 +98,9 @@ DEFAULTS = {
     "frame_px": 6,
     "frame_color": "#FFD400",
     "box_gap": 10,
-    "stack_top_y": 350,
-    "top_box_height": 250,
+    "stack_top_y": 270,
+    "top_box_height": 330,
+    "top_upscale": False,
     "title_box_height": 180,
     "main_box_size": 950,
     "square_tolerance": 0.12,
@@ -116,13 +119,14 @@ DEFAULTS = {
     "emoji_font_path": "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
     "output_dir": "output",
     "send_post_text": True,
-    "video_caption_prefix": "الفيديو المعالج:",
-    "text_message_header": "النص الأصلي للمنشور:",
+    "video_caption_prefix": "",
+    "text_message_header": "",
+    "send_source_link": False,
     "max_whatsapp_text_chars": 4000,
 }
 POSITIVE = ("apify_results_limit", "apify_timeout_seconds", "latest_count", "max_items_per_run",
             "manual_max_urls", "state_max_items", "max_attempts", "alert_after_failures",
-            "run_deadline_minutes", "download_timeout_seconds", "ffmpeg_timeout", "api_timeout",
+            "run_deadline_minutes", "download_timeout_seconds", "ffmpeg_timeout", "api_timeout", "api_connect_timeout", "api_connect_retries",
             "max_source_mb", "max_source_seconds", "max_video_mb", "long_video_seconds", "box_width",
             "top_box_height", "title_box_height", "main_box_size", "bg_blur_radius",
             "title_one_line_max_words", "caption_font_max", "caption_font_min", "max_caption_chars",
@@ -977,21 +981,36 @@ def detect_black_bars(src, dur, w, h):
     return base
 
 
-def layout(cap_h, cfg):
-    """Geometry (even numbers) of the stack: [your video] / [title] / [main square], each frame included."""
+def layout(cap_h, cfg, top_size=None):
+    """Geometry (even numbers) of the stack: [your video] / [title] / [main square], each frame included.
+    `top_size` = (width, height) of your clip. It is shown WHOLE with its own aspect ratio: never cropped, and
+    never enlarged unless `top_upscale` is on (it is only shrunk when it does not fit the area). The frame hugs
+    the clip and the clip sits right above the title. Without a clip the area is simply left empty."""
     b = int(cfg["frame_px"])
     ow = int(cfg["box_width"]) // 2 * 2
-    top_oh = int(cfg["top_box_height"]) // 2 * 2
+    area_h = int(cfg["top_box_height"]) // 2 * 2
     main_o = int(cfg["main_box_size"]) // 2 * 2
     gap, title_h = int(cfg["box_gap"]), int(cfg["title_box_height"])
-    top_y = int(cfg["stack_top_y"]) & ~1
-    title_y = (top_y + top_oh + gap) & ~1
+    area_top = int(cfg["stack_top_y"]) & ~1
+    area_bottom = area_top + area_h
+    free_w, free_h = ow - 2 * b, area_h - 2 * b
+    if top_size:
+        w0, h0 = top_size
+        scale = min(free_w / w0, free_h / h0)
+        if not cfg["top_upscale"]:
+            scale = min(scale, 1.0)
+        top_iw, top_ih = max(int(w0 * scale) // 2 * 2, 2), max(int(h0 * scale) // 2 * 2, 2)
+    else:
+        top_iw, top_ih = free_w, free_h
+    top_ow, top_oh = top_iw + 2 * b, top_ih + 2 * b
+    title_y = (area_bottom + gap) & ~1
     main_y = (title_y + title_h + gap) & ~1
     cap_y = ((title_y + max(title_h - cap_h, 0) // 2) & ~1) if cap_h else 0
-    return {"b": b, "x": ((1080 - ow) // 2) & ~1, "ow": ow, "top_y": top_y, "top_oh": top_oh,
-            "top_iw": ow - 2 * b, "top_ih": top_oh - 2 * b, "title_y": title_y, "title_h": title_h,
-            "cap_y": cap_y, "main_x": ((1080 - main_o) // 2) & ~1, "main_y": main_y, "main_o": main_o,
-            "main_i": main_o - 2 * b}
+    return {"b": b, "x": ((1080 - ow) // 2) & ~1, "ow": ow,
+            "top_x": ((1080 - top_ow) // 2) & ~1, "top_y": (area_bottom - top_oh) & ~1,
+            "top_ow": top_ow, "top_oh": top_oh, "top_iw": top_iw, "top_ih": top_ih,
+            "title_y": title_y, "title_h": title_h, "cap_y": cap_y,
+            "main_x": ((1080 - main_o) // 2) & ~1, "main_y": main_y, "main_o": main_o, "main_i": main_o - 2 * b}
 
 
 def make_plan(src, cap_h, caption, cfg, assets) -> dict:
@@ -1013,7 +1032,7 @@ def make_plan(src, cap_h, caption, cfg, assets) -> dict:
     mode = "cover" if 1 / (1 + tol) <= aspect <= 1 + tol else "fit"
     plan: dict = {"src": src, "D": dur, "O": 0.0, "crop": crop, "mode": mode, "main_audio": info["audio"],
                   "main_channels": info["channels"], "caption": caption, "cap_h": cap_h,
-                  "g": layout(cap_h, cfg), "top": None, "outro": None,
+                  "g": None, "top": None, "outro": None,
                   "music": None, "cover": None, "src_size": (w, h)}
     for kind in ("top", "outro"):
         path = assets.get(kind)
@@ -1028,9 +1047,10 @@ def make_plan(src, cap_h, caption, cfg, assets) -> dict:
             continue
         if ai["video"] and ai["duration"] > 0:
             plan[kind] = {"path": path, "audio": ai["audio"], "duration": ai["duration"],
-                          "channels": ai["channels"]}
+                          "channels": ai["channels"], "size": ai["size"]}
         else:
             LOG.warning("%s clip %s has no video - skipped", kind, path.name)
+    plan["g"] = layout(cap_h, cfg, plan["top"]["size"] if plan["top"] else None)
     if plan["outro"]:
         plan["O"] = plan["outro"]["duration"]
     plan["T"] = plan["D"] + plan["O"]
@@ -1112,10 +1132,10 @@ def build_av(plan, cfg, out_w) -> dict:
     last = "v1"
     if "top" in idx:
         tw, th = g["top_iw"], g["top_ih"]
-        f.append(f"[{idx['top']}:v:0]fps=30,setsar=1,scale={tw}:{th}:force_original_aspect_ratio=increase:flags=lanczos,"
-                 f"crop={tw}:{th},trim=duration={_t(D)},setpts=PTS-STARTPTS,"
-                 f"pad={g['ow']}:{g['top_oh']}:{b}:{b}:color=0x{frame}[tbox]")
-        f.append(f"[{last}][tbox]overlay={g['x']}:{g['top_y']}:shortest=1[v2]")
+        f.append(f"[{idx['top']}:v:0]fps=30,setsar=1,scale={tw}:{th}:flags=lanczos,"
+                 f"trim=duration={_t(D)},setpts=PTS-STARTPTS,"
+                 f"pad={g['top_ow']}:{g['top_oh']}:{b}:{b}:color=0x{frame}[tbox]")
+        f.append(f"[{last}][tbox]overlay={g['top_x']}:{g['top_y']}:shortest=1[v2]")
         last = "v2"
     if "cap" in idx:
         f.append(f"[{idx['cap']}:v:0]format=rgba[cap]")
@@ -1346,18 +1366,29 @@ def api_call(method, payload, cfg, upload=None):
         host = (os.environ.get("GREEN_API_MEDIA_URL") or host).strip().rstrip("/")
     endpoint = (f"{host}/waInstance{os.environ['GREEN_API_ID_INSTANCE'].strip()}"
                 f"/{method}/{os.environ['GREEN_API_TOKEN'].strip()}")
-    read_timeout = bounded(cfg["api_timeout"], 30)       # raises BEFORE sending if no time left
-    try:
-        if upload:
-            with open(upload, "rb") as f:
-                resp = requests.post(endpoint, data=payload, timeout=(10, read_timeout),
-                                     files={"file": (pathlib.Path(upload).name, f, "video/mp4")})
-        else:
-            resp = requests.post(endpoint, json=payload, timeout=(10, read_timeout))
-    except requests.ConnectTimeout:
-        raise SendError("GREEN-API connect timeout", True) from None      # never connected
-    except requests.RequestException as ex:
-        raise SendError("GREEN-API request failed: " + type(ex).__name__, False) from None
+    tries = int(cfg["api_connect_retries"])
+    for attempt in range(1, tries + 1):
+        read_timeout = bounded(cfg["api_timeout"], 30)           # raises BEFORE sending if no time left
+        timeout = (cfg["api_connect_timeout"], read_timeout)     # (connect, wait for the answer after the upload)
+        started = time.time()
+        try:
+            if upload:
+                with open(upload, "rb") as f:
+                    resp = requests.post(endpoint, data=payload, timeout=timeout,
+                                         files={"file": (pathlib.Path(upload).name, f, "video/mp4")})
+            else:
+                resp = requests.post(endpoint, json=payload, timeout=timeout)
+            break
+        except requests.ConnectTimeout:
+            if attempt == tries:                                  # never connected: certainly NOT delivered
+                raise SendError(f"GREEN-API connect timeout ({tries} tries)", True) from None
+            LOG.warning("GREEN-API connect timeout (try %d/%d) - trying again", attempt, tries)
+            time.sleep(min(5 * attempt, max(time_left() - 60, 0)))
+        except requests.RequestException as ex:
+            raise SendError("GREEN-API request failed: " + type(ex).__name__, False) from None
+    if upload:
+        LOG.info("GREEN-API upload finished in %.0f s (%.1f MB)", time.time() - started,
+                 pathlib.Path(upload).stat().st_size / 1e6)
     if resp.status_code >= 400:     # never include the URL (it contains the token)
         raise SendError(f"GREEN-API HTTP {resp.status_code}: {redact(resp.text[:300])}",
                         resp.status_code < 500)
@@ -1370,15 +1401,34 @@ def api_call(method, payload, cfg, upload=None):
     return data["idMessage"]
 
 
+def video_caption(cfg, link) -> str:
+    """Empty by default: the video arrives alone. The Facebook link is added only with send_source_link."""
+    caption = cfg["video_caption_prefix"].strip()
+    if cfg["send_source_link"] and link:
+        caption = (caption + " " + link).strip()
+    return caption[:1024]
+
+
+def title_message(cfg, text, link) -> str:
+    """The post text and nothing else (no header, no link) unless the config asks for them."""
+    body = text
+    if cfg["text_message_header"].strip():
+        body = cfg["text_message_header"].strip() + "\n\n" + body
+    if cfg["send_source_link"] and link:
+        body += "\n\n" + link
+    return body
+
+
 def send_video(file, cfg, link):
-    caption = (cfg["video_caption_prefix"] + " " + link).strip()[:1024]
+    caption = video_caption(cfg, link)
     if DRY:
         LOG.info("[dry-run] would send video %s (%.2f MB)", pathlib.Path(file).name,
                  pathlib.Path(file).stat().st_size / 1048576)
         return "dry-run"
-    return api_call("sendFileByUpload",
-                    {"chatId": normalize_chat(os.environ["WHATSAPP_PHONE"]), "caption": caption},
-                    cfg, upload=file)
+    payload = {"chatId": normalize_chat(os.environ["WHATSAPP_PHONE"])}
+    if caption:
+        payload["caption"] = caption
+    return api_call("sendFileByUpload", payload, cfg, upload=file)
 
 
 def send_text(text, cfg):
@@ -1593,7 +1643,7 @@ def process_one(key, state, cfg):
     if want_text and not item.get("text_sent"):
         item["status"] = "text_send_pending"; persist(state)
         try:
-            msgid = send_text(f"{cfg['text_message_header']}\n\n{text}\n\n{link}", cfg)
+            msgid = send_text(title_message(cfg, text, link), cfg)
         except SendError as ex:
             if not ex.definite:
                 item["send_unknown"] = "text"
