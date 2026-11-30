@@ -26,6 +26,7 @@
   "max_source_seconds": 600,
   "max_download_height": 1080,
   "max_video_mb": 100,
+  "upload_fallback_link_mb": 20,
   "large_video_action": "link",
   "large_video_message": "الفيديو أكبر من حد واتساب ({size} MB)، حمّله من هنا:",
   "release_tag": "videos",
