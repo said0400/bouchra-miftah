@@ -257,8 +257,8 @@
         "https://video.fhio3-1.fna.fbcdn.net/o1/v/t2/f2/m412/AQMzQSjuMemRMT9Az0SYSgDJP9SGR_DyWAXaHNQ8sCgxUMuEhjTg66KAIN_f-ludiAY8FTR64pnxwCgYKmgoPVbutpX62QM5z-rEWn_xzA.mp4?_nc_cat=101&_nc_oc=AdoyQLrmsPHNnXaqaXSGxUwVST3ktwnZ_K5tk5sZ1cDzQ2aid3JzdCLpNMMTw8fnO7Q&_nc_sid=8bf8fe&_nc_ht=video.fhio3-1.fna.fbcdn.net&_nc_ohc=pueJyoR-kxAQ7kNvwH01mc6&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE4MTg1NTcxNDM0NjU5NywiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTEsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=cDqjhMGW-VdrgZe-JNoLoA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQULJyTl0aTcx8JHbRXaowwJ8mPV62nTrWDXL4199jN5OQ&oe=6B12A5A1&bitrate=238802&tag=sve_sd"
       ],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796008610,
       "seq": 16,
@@ -272,7 +272,8 @@
       },
       "video_url": "https://github.com/said0400/fb-reels-whatsapp-bot/releases/download/videos/1930358474618565.mp4",
       "video_size_mb": 107.5,
-      "video_message_id": "3EB0A4F106956A70A13CD1"
+      "video_message_id": "3EB0A4F106956A70A13CD1",
+      "text_message_id": "3EB086BE7D7D7BB3643092"
     },
     "2624389094703684": {
       "url": "https://www.facebook.com/reel/2624389094703684/",
