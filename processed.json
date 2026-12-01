@@ -394,13 +394,9 @@
       "url": "https://www.facebook.com/reel/1648944533377417/",
       "link": "https://www.facebook.com/reel/1648944533377417/",
       "text": "Hhhhhhhhhhhhhhhhhhhhh",
-      "direct_urls": [
-        "https://video-atl3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOGAay2VzPYMNNNnRYzD0EPdWe79OUYuQpS1G05HaveNB_5Gkzb09Z_Ls5awD63qxWqSN4ioIsHnDl0q2XtIamcYzucCHsuxO9AxMB9-Zd_Ow.mp4?_nc_cat=107&_nc_sid=5e9851&_nc_ht=video-atl3-1.xx.fbcdn.net&_nc_ohc=wa1-N_B8n_IQ7kNvwEramdA&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExNjk1MDk1OTg4OTQ4NjIsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTgyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=739606209155e582&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9ERkUyMDIxRjZEMDQ0OTc0ODhEMjc0RTU4ODkxNUNCMF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0JCNjFGMUFEMUVBNzRFODhCRjNCRDE5RUNEOUQ1Q0ExX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACac7KDDteqTBBUCKAJDMywXQGbYgxJul40YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=HrkxuNJK0yd58GnyD1qszA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXGjKpcHVpKzXFWKRcp6VfU0CnxDdJb9xgzctxAHIpUeA&oe=6B145929&bitrate=479130&tag=dash_h264-basic-gen2_720p",
-        "https://video-atl3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQOq11hyDgdHgg2smoVjI-GJQRWEcQEswN37c-t5jaRPz-xfIjuPU1e57PCNwKD1iiqXK0fvwj79Ys8pV0HGZfbAbEYnyiTmFvSK5Jv64w.mp4?_nc_cat=108&_nc_sid=8bf8fe&_nc_ht=video-atl3-2.xx.fbcdn.net&_nc_ohc=ea-VtigHPWcQ7kNvwFppf65&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE2OTUwOTU5ODg5NDg2MiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=HrkxuNJK0yd58GnyD1qszA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQUB9YE7_hJzsURKRbkJLbfb6i2L_FkXLGILaTwl4vkJgA&oe=6B144046&bitrate=154506&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796107132,
       "seq": 22,
@@ -414,7 +410,8 @@
       },
       "saved_as": "1648944533377417.mp4",
       "video_message_id": "3EB05C4C7999EEDC6B0D26",
-      "text_message_id": "3EB0E33A361D343021F354"
+      "text_message_id": "3EB0E33A361D343021F354",
+      "completed_at": 1796107446
     }
   },
   "next_seq": 23,
