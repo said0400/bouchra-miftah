@@ -371,13 +371,9 @@
       "url": "https://www.facebook.com/reel/5703787953179838/",
       "link": "https://www.facebook.com/reel/5703787953179838/",
       "text": "الياس المالكي رحب بأيمن سينباي باش يرجع الفيديوات ويبدى يستريمي ❤️",
-      "direct_urls": [
-        "https://video-atl3-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQOcvcUdFYYfGckocCnQYTNiDLWji0mYd1vUeKwSft7Xyrg01rc_sop0xmXICQL_M9gXEkIT75gfngKu_g8ocLswymzD2i6llSRw-t_ZR4QwNA.mp4?_nc_cat=110&_nc_sid=5e9851&_nc_ht=video-atl3-2.xx.fbcdn.net&_nc_ohc=wqGHceP_ErUQ7kNvwGYq0PV&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjI1NTgxNzY2NTQ2NDY4NzUsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTkwLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=b1fbeaf635ea6a16&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC82MjgwRjdGNzI0MzM0OEZDQjgwN0M1ODY4NjIzMzgyRl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzcyRTY3NEUwOTc0NDQ4Nzc4NjkyMEEzOUIwRDBCQjA0X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACa2-a6svamLCRUCKAJDMywXQGfRDlYEGJMYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=tKri-hZSREL_z9BH8i7NdA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXtJlQSNP9mYPfNDjE4aGgl266Vu484WPMacqWo27STHw&oe=6B1447C2&bitrate=571350&tag=dash_h264-basic-gen2_720p",
-        "https://video-atl3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQMER0AR4xf10qTPF1L1it3AFSE50yfdvirscdlsveAAdT7KDS6DVpSsBKYeU1STyihL3jqE60S4CAjByfvohgIOAvNIzh0OF_cf3fT_xw.mp4?_nc_cat=111&_nc_sid=8bf8fe&_nc_ht=video-atl3-1.xx.fbcdn.net&_nc_ohc=qUhUp_V1PXcQ7kNvwGjpiqE&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjU1ODE3NjY1NDY0Njg3NSwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxOTAsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=tKri-hZSREL_z9BH8i7NdA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U8cCEI-16fobWJFzuF3mQ3Xj3c9LSgRJLIQ2Er9rT_IsjOvV5EqTYZ1a8OjFFFqySCu03Dxf_EtzzeDTfyEuNISZZ9RF_-Js2Rz1HWcXTupZF0b9S-LnjiXB_AA&oh=00_AQVl4D0KSGYU0Lq0NEzSr3vsEo5NDUmDJf4-Jeyq3RIQHQ&oe=6B14361F&bitrate=181264&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796107132,
       "seq": 21,
@@ -391,7 +387,8 @@
       },
       "saved_as": "5703787953179838.mp4",
       "video_message_id": "3EB0D16DC9630B017701B2",
-      "text_message_id": "3EB0C009B3C28E5335418F"
+      "text_message_id": "3EB0C009B3C28E5335418F",
+      "completed_at": 1796107357
     },
     "1648944533377417": {
       "url": "https://www.facebook.com/reel/1648944533377417/",
@@ -401,13 +398,22 @@
         "https://video-atl3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOGAay2VzPYMNNNnRYzD0EPdWe79OUYuQpS1G05HaveNB_5Gkzb09Z_Ls5awD63qxWqSN4ioIsHnDl0q2XtIamcYzucCHsuxO9AxMB9-Zd_Ow.mp4?_nc_cat=107&_nc_sid=5e9851&_nc_ht=video-atl3-1.xx.fbcdn.net&_nc_ohc=wa1-N_B8n_IQ7kNvwEramdA&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExNjk1MDk1OTg4OTQ4NjIsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTgyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=739606209155e582&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9ERkUyMDIxRjZEMDQ0OTc0ODhEMjc0RTU4ODkxNUNCMF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0JCNjFGMUFEMUVBNzRFODhCRjNCRDE5RUNEOUQ1Q0ExX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACac7KDDteqTBBUCKAJDMywXQGbYgxJul40YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=HrkxuNJK0yd58GnyD1qszA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXGjKpcHVpKzXFWKRcp6VfU0CnxDdJb9xgzctxAHIpUeA&oe=6B145929&bitrate=479130&tag=dash_h264-basic-gen2_720p",
         "https://video-atl3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQOq11hyDgdHgg2smoVjI-GJQRWEcQEswN37c-t5jaRPz-xfIjuPU1e57PCNwKD1iiqXK0fvwj79Ys8pV0HGZfbAbEYnyiTmFvSK5Jv64w.mp4?_nc_cat=108&_nc_sid=8bf8fe&_nc_ht=video-atl3-2.xx.fbcdn.net&_nc_ohc=ea-VtigHPWcQ7kNvwFppf65&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE2OTUwOTU5ODg5NDg2MiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=HrkxuNJK0yd58GnyD1qszA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQUB9YE7_hJzsURKRbkJLbfb6i2L_FkXLGILaTwl4vkJgA&oe=6B144046&bitrate=154506&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1796107132,
       "seq": 22,
-      "published_at": 1796090049
+      "published_at": 1796090049,
+      "picks": {
+        "top": "top_06.mp4",
+        "outro": "outro_05.mp4",
+        "music": "music_03.mp3",
+        "music_frac": 0.27582,
+        "title": null
+      },
+      "saved_as": "1648944533377417.mp4",
+      "video_message_id": "3EB05C4C7999EEDC6B0D26"
     }
   },
   "next_seq": 23,
@@ -419,7 +425,6 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_06.mp4",
       "top_03.mp4",
       "top_08.mp4",
       "top_05.mp4",
@@ -427,19 +432,17 @@
       "top_09.mp4"
     ],
     "outro": [
-      "outro_05.mp4",
       "outro_01.mp4",
       "outro_03.mp4",
       "outro_06.mp4"
     ],
     "music": [
-      "music_03.mp3",
       "music_04.mp3"
     ]
   },
   "last_pick": {
-    "top": "top_10.mp4",
-    "outro": "outro_04.mp4",
-    "music": "music_02.mp3"
+    "top": "top_06.mp4",
+    "outro": "outro_05.mp4",
+    "music": "music_03.mp3"
   }
 }
