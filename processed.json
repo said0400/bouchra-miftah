@@ -353,8 +353,8 @@
         "https://video-atl3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQMnuUn_VTKibZBw4ajqAhognC1XnCEKLUMOw57BEHqp_ESxpOm-97Dovn5RUwsFskjA8C5NCpAIPp4ZrbFu46xeg8cbCtQRFqBPdXjPgg.mp4?_nc_cat=100&_nc_sid=8bf8fe&_nc_ht=video-atl3-2.xx.fbcdn.net&_nc_ohc=oQZjP-bJZZsQ7kNvwEp405T&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE3MjkyOTUxNTE4MjcxMSwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxOTIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=tKri-hZSREL_z9BH8i7NdA&_nc_ss=70389&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQUJVi8MGUgmNpWCUv2REv6jtFupHyG6O9Ix53bsD3kF6A&oe=6B145196&bitrate=174909&tag=sve_sd"
       ],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796107132,
       "seq": 20,
@@ -367,7 +367,8 @@
         "title": null
       },
       "saved_as": "1807359573678518.mp4",
-      "video_message_id": "3EB0CD58FEAA23FD445BDA"
+      "video_message_id": "3EB0CD58FEAA23FD445BDA",
+      "text_message_id": "3EB0A93CBD4EB4D56E8630"
     },
     "5703787953179838": {
       "url": "https://www.facebook.com/reel/5703787953179838/",
