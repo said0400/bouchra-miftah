@@ -417,13 +417,9 @@
       "url": "https://www.facebook.com/reel/3838695686280549/",
       "link": "https://www.facebook.com/reel/3838695686280549/",
       "text": "Hhhhhhhhhhhhhhhhhhhhh",
-      "direct_urls": [
-        "https://video-sea5-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQONNRxMVdA1abvaNRuiiALpeRPmnSkey1B03V_EO7B_XcnuSJc4gyFqbpCTB3Ga4-921qrelPNUyJZ1wo6P3yDHQFWuSHNHrrpOV0lF9G--vQ.mp4?_nc_cat=104&_nc_sid=5e9851&_nc_ht=video-sea5-2.xx.fbcdn.net&_nc_ohc=fdsxNPrSUuYQ7kNvwHtILdJ&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjM3ODA0NjkyNDU0NjI1NzgsImFzc2V0X2FnZV9kYXlzIjoxLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTgxLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=4251de93de35d823&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC83RTczMUI0Q0JCMTc0RjY5QjRCRjVDREQwODdDMkFEM19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzJCN0QzRjA0NzFBNTQ2NkZCM0U0NUFFMEZGNjgwMDA0X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbkoK7nopS3DRUCKAJDMywXQGartkWhysEYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=kBdbN--ABs9SBHicwf0e3A&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U8uRshxOaAmYL1WvsiDXGYFc1uykXQmjPy423eIUg2TEb0XuC39P6TA3eUywa9ukj83_DV093GT6YUS-7PO2QH3wsXXhJkhp9rMbASkdJDrkb-mFjCgrvovuEIE&oh=00_AQW3Oyv6M2jK3QDX46w68up0qCggSaTCFC0p-9ipfJLmJg&oe=6B156BD8&bitrate=504513&tag=dash_h264-basic-gen2_720p",
-        "https://video-sea5-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQMltrPlf0II3rr0cfiEm2rOwdEYIt-M2R3O4jwRqO1wU--_XHMkGgSovUPp3kDOqfCJZKAkQFc2VTLAHdA-76cT8AHY9uB_sd7PYCdL0A.mp4?_nc_cat=102&_nc_sid=8bf8fe&_nc_ht=video-sea5-2.xx.fbcdn.net&_nc_ohc=Zvf-03bMqoMQ7kNvwFEozV5&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6Mzc4MDQ2OTI0NTQ2MjU3OCwiYXNzZXRfYWdlX2RheXMiOjEsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODEsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=kBdbN--ABs9SBHicwf0e3A&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U1eBjpUFqvmqE8lu3QpKQoBjTYEsrZOwiRmer1yUmEN6izl7t9ympG8jjMwOkgNd429jNjzVhS1t6wyPic5amZCg39-YGIf_4Hl7IVgon-nhWxDaJhM_57NOh3s&oh=00_AQVeC8NVe_1PUxb4ldz72gKHLPEqWPK39eKp4TM6GcJtBQ&oe=6B158004&bitrate=165618&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796189862,
       "seq": 23,
@@ -437,7 +433,8 @@
       },
       "saved_as": "3838695686280549.mp4",
       "video_message_id": "3EB0849F838694D3BB4406",
-      "text_message_id": "3EB0152CA56769163EC38F"
+      "text_message_id": "3EB0152CA56769163EC38F",
+      "completed_at": 1796190021
     },
     "1855868095406719": {
       "url": "https://www.facebook.com/reel/1855868095406719/",
@@ -447,13 +444,23 @@
         "https://video-sea5-2.xx.fbcdn.net/o1/v/t2/f2/m366/AQN45syTUv2yb4six0YEgEAvTeCsLitYaaPyPTKQqnmQRiOck5XwdnSglaqNcOdKKszTUpETy9mHD3W-Pmv0o4AFPULydqE5Ln2Q9XvUfN4bcw.mp4?_nc_cat=106&_nc_sid=5e9851&_nc_ht=video-sea5-2.xx.fbcdn.net&_nc_ohc=Rd836kCsPRIQ7kNvwHC8qmV&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExNTMwNjAwMDcxMjg4MDksImFzc2V0X2FnZV9kYXlzIjoxLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjA3LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=25341db531382d87&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8xOTVGOTJGQkI2OTU0MjQ5ODBEMjQ1QThCRDAzRTk3N19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0NCNjVBQzA3QkIxNzQ1RDRBODEwNDI4MDAyNUEwNTREX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbSu4nC9qyMBBUCKAJDMywXQGnkQYk3S8cYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=kBdbN--ABs9SBHicwf0e3A&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U0Nr1hXptr8Vop-VZY_8vzI9SMCp6yxFjaZ99qg4qXRoKBgwyRCNJOR2SEQO2xwXNi7GQJYDj3XSHrlK84fKwIlwq4w0M3yLaAa4xn3UbArZfJGJDSz3BTy0LvQ&oh=00_AQV7r4HL1pikvVDSY3NWRzjnLbFh3k1_LbfQbgUIprIXww&oe=6B158C4A&bitrate=2030058&tag=dash_h264-basic-gen2_720p",
         "https://video-sea5-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQNBnSS-cCIy4e7498OCJ2EexTcfiYdoUOWNxzSolIqI46p6ot-RYUnKjauqhOkuqKtd_9dqpXKiOIBxD5V8otfrIASyyydLPvpvwsu39Q.mp4?_nc_cat=107&_nc_sid=8bf8fe&_nc_ht=video-sea5-2.xx.fbcdn.net&_nc_ohc=J472awT5_0MQ7kNvwHMdxX5&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTE1MzA2MDAwNzEyODgwOSwiYXNzZXRfYWdlX2RheXMiOjEsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMDcsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=kBdbN--ABs9SBHicwf0e3A&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U0NRnCZnAv4T4JoW2Tyj4sc6SzH3zslETVolNc3V6d3zJjCaI2gC9b-TsEqgX05c3fHDdCA_2XNF9-q9FfJsGH0n8aObbk5fQr2dLRrFcPWIccUbCRZoS01jzuE&oh=00_AQX7ZIb616IkLX5543GTDr-tpzyILtM_pmdyAgMl6FGDTw&oe=6B1570EB&bitrate=422259&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1796189862,
       "seq": 24,
-      "published_at": 1796137373
+      "published_at": 1796137373,
+      "picks": {
+        "top": "top_08.mp4",
+        "outro": "outro_03.mp4",
+        "music": "music_02.mp3",
+        "music_frac": 0.542193,
+        "title": null
+      },
+      "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1855868095406719.mp4",
+      "video_size_mb": 229.6,
+      "video_message_id": "3EB041B010DD8BC6F543CE"
     },
     "1459645175707047": {
       "url": "https://www.facebook.com/reel/1459645175707047/",
@@ -481,20 +488,22 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_08.mp4",
       "top_05.mp4",
       "top_02.mp4",
       "top_09.mp4"
     ],
     "outro": [
-      "outro_03.mp4",
       "outro_06.mp4"
     ],
-    "music": []
+    "music": [
+      "music_03.mp3",
+      "music_01.mp3",
+      "music_04.mp3"
+    ]
   },
   "last_pick": {
-    "top": "top_03.mp4",
-    "outro": "outro_01.mp4",
-    "music": "music_04.mp3"
+    "top": "top_08.mp4",
+    "outro": "outro_03.mp4",
+    "music": "music_02.mp3"
   }
 }
