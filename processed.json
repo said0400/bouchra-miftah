@@ -464,13 +464,9 @@
       "url": "https://www.facebook.com/reel/1459645175707047/",
       "link": "https://www.facebook.com/reel/1459645175707047/",
       "text": "يوتيوبر مغربي فجولة وسط سوق شعبي فمصر وتفاجأ من حسن الضيافة والاستقبال ❤️\nAmjad Errami ©️",
-      "direct_urls": [
-        "https://video-sea5-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQP0J0PdSJYcBWBuuz9vXcKQpcrdryYgsAlSWpDYXYpx79thpq8XjTYbjtr31bz4qvUnFNH1mJ47_ZD6sDUmv7_Z9rfkpLLsJEaZQVrox618CA.mp4?_nc_cat=108&_nc_sid=5e9851&_nc_ht=video-sea5-1.xx.fbcdn.net&_nc_ohc=BNQKK4wkb7wQ7kNvwFdnGh3&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjExMzc3MDExOTkwNTYxNTYsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjM3LCJ3YXRjaF90aW1lX3MiOjEwODQyMiwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=a2cc2501b32736dc&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC82MjE0QjY2NDQwMTk0NUVBQURGRkFCQzJBMDYzMTkzQV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzdFM0M2RDI2MTFFRjQ5RDBBMzNBMkFDMUVDODAzMEYxX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACa4tKS99q6FBBUCKAJDMywXQG2-6XjU_fQYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=AsYCuXqC14nLhlsa71mlCw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U34aaG4BEviDguPUi1ahUO-vNqF4nxliuHLOL6jQsMTfZ5-kzb6A8gQqbDq6s0b54DZIhKYMj3U_Gc4qGmPJ6W_DkrwSKEof5TJ4iNpDNN6pclVwrJw78Zrm_LI&oh=00_AQXaWE3xNzgiMpSS8LEtIvUb0GQHgqfU9csKYDAPbIqNcg&oe=6B1586C8&bitrate=1651757&tag=dash_h264-basic-gen2_720p",
-        "https://video-sea5-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQMEwSKdBGZCC02MLwFPv4fSgA-HVlje2d9QkyWc5LBN5Vnf61NLNMtwkZq--60jKFf2XjMSKSttQG1yw39qq_rSMb6AvfT3AHQurq4u9Q.mp4?_nc_cat=101&_nc_sid=8bf8fe&_nc_ht=video-sea5-1.xx.fbcdn.net&_nc_ohc=dwgdLrXwIMYQ7kNvwHZvXrE&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTEzNzcwMTE5OTA1NjE1NiwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMzcsIndhdGNoX3RpbWVfcyI6MTA4NDIyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&_nc_gid=AsYCuXqC14nLhlsa71mlCw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U6qlwePkV5bFignQVywclP05kj6p7SfWUdMQzh07RsIPCkeF2508wQ6mkNRJkjvQwOoGRP6mZHjf_TjUg6SbrozyJF89kroBlmyXF_UQB0gzKbjVdVxs8P_QPBA&oh=00_AQUuCKVZSz1TVTnz8fgee1X1g56WNuAJPagj9EIKpgo43Q&oe=6B158811&bitrate=388318&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796189862,
       "seq": 25,
@@ -485,7 +481,8 @@
       "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1459645175707047.mp4",
       "video_size_mb": 217.6,
       "video_message_id": "3EB0B646ACCA61EA1C5686",
-      "text_message_id": "3EB0929143646D924A4842"
+      "text_message_id": "3EB0929143646D924A4842",
+      "completed_at": 1796190263
     }
   },
   "next_seq": 26,
