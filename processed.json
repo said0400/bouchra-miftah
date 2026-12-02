@@ -483,9 +483,24 @@
       "video_message_id": "3EB0B646ACCA61EA1C5686",
       "text_message_id": "3EB0929143646D924A4842",
       "completed_at": 1796190263
+    },
+    "475cb1f62b696ee1": {
+      "url": "https://www.facebook.com/share/v/1EN1DsmiQj/",
+      "link": "https://www.facebook.com/share/v/1EN1DsmiQj/",
+      "text": "",
+      "direct_urls": [],
+      "video_sent": false,
+      "text_sent": false,
+      "status": "failed",
+      "attempts": 1,
+      "discovered_at": 1796249069,
+      "seq": 26,
+      "source": "manual",
+      "last_error": "ERROR: [facebook] 1182639217780914: This video is age-restricted and requires authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies\n",
+      "last_attempt": 1796249072
     }
   },
-  "next_seq": 26,
+  "next_seq": 27,
   "health": {
     "failures": 0,
     "alerted": false
