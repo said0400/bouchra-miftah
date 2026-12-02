@@ -505,8 +505,8 @@
       "text": "صانع محتوى مغربي شرى أرخص دراجة كهربائية فالمغرب بـ800 درهم وها كيفاش رجعها من بعد بعض الإصلاحات 👀\nHicham rawaj ©️",
       "direct_urls": [],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796249493,
       "seq": 27,
@@ -520,7 +520,8 @@
       },
       "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/4c1416d6b8606e30.mp4",
       "video_size_mb": 246.4,
-      "video_message_id": "3EB07F9F0AE01EC777EE97"
+      "video_message_id": "3EB07F9F0AE01EC777EE97",
+      "text_message_id": "3EB01731E2767B222A9320"
     }
   },
   "next_seq": 28,
