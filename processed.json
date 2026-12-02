@@ -498,9 +498,32 @@
       "source": "manual",
       "last_error": "ERROR: [facebook] 1182639217780914: This video is age-restricted and requires authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies\n",
       "last_attempt": 1796249072
+    },
+    "4c1416d6b8606e30": {
+      "url": "https://www.facebook.com/share/v/1A8a6e3SYm/",
+      "link": "https://www.facebook.com/share/v/1A8a6e3SYm/",
+      "text": "صانع محتوى مغربي شرى أرخص دراجة كهربائية فالمغرب بـ800 درهم وها كيفاش رجعها من بعد بعض الإصلاحات 👀\nHicham rawaj ©️",
+      "direct_urls": [],
+      "video_sent": true,
+      "text_sent": false,
+      "status": "video_sent",
+      "attempts": 0,
+      "discovered_at": 1796249493,
+      "seq": 27,
+      "source": "manual",
+      "picks": {
+        "top": "top_02.mp4",
+        "outro": "outro_05.mp4",
+        "music": "music_01.mp3",
+        "music_frac": 0.722917,
+        "title": null
+      },
+      "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/4c1416d6b8606e30.mp4",
+      "video_size_mb": 246.4,
+      "video_message_id": "3EB07F9F0AE01EC777EE97"
     }
   },
-  "next_seq": 27,
+  "next_seq": 28,
   "health": {
     "failures": 0,
     "alerted": false
@@ -509,18 +532,22 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_02.mp4",
       "top_09.mp4"
     ],
-    "outro": [],
+    "outro": [
+      "outro_03.mp4",
+      "outro_02.mp4",
+      "outro_01.mp4",
+      "outro_04.mp4",
+      "outro_06.mp4"
+    ],
     "music": [
-      "music_01.mp3",
       "music_04.mp3"
     ]
   },
   "last_pick": {
-    "top": "top_05.mp4",
-    "outro": "outro_06.mp4",
-    "music": "music_03.mp3"
+    "top": "top_02.mp4",
+    "outro": "outro_05.mp4",
+    "music": "music_01.mp3"
   }
 }
