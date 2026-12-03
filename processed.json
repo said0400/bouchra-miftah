@@ -549,11 +549,10 @@
   },
   "next_seq": 29,
   "health": {
-    "failures": 1,
-    "alerted": false,
-    "last_error": "ERROR: [facebook] 1182639217780914: This video is age-restricted and requires authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies\n"
+    "failures": 0,
+    "alerted": false
   },
-  "last_success": 1796292043,
+  "last_success": 1796299245,
   "heartbeat": "2026-W49",
   "bags": {
     "top": [],
