@@ -488,16 +488,15 @@
       "url": "https://www.facebook.com/share/v/1EN1DsmiQj/",
       "link": "https://www.facebook.com/share/v/1EN1DsmiQj/",
       "text": "",
-      "direct_urls": [],
       "video_sent": false,
       "text_sent": false,
-      "status": "failed",
-      "attempts": 4,
+      "status": "gave_up",
+      "attempts": 5,
       "discovered_at": 1796249069,
       "seq": 26,
       "source": "manual",
       "last_error": "ERROR: [facebook] 1182639217780914: This video is age-restricted and requires authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies\n",
-      "last_attempt": 1796292054
+      "last_attempt": 1796328061
     },
     "4c1416d6b8606e30": {
       "url": "https://www.facebook.com/share/v/1A8a6e3SYm/",
@@ -562,10 +561,11 @@
   },
   "next_seq": 30,
   "health": {
-    "failures": 0,
-    "alerted": false
+    "failures": 1,
+    "alerted": false,
+    "last_error": "ERROR: [facebook] 1182639217780914: This video is age-restricted and requires authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies\n"
   },
-  "last_success": 1796320851,
+  "last_success": 1796328042,
   "heartbeat": "2026-W49",
   "bags": {
     "top": [],
