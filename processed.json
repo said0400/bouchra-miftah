@@ -532,8 +532,8 @@
         "https://video-iad3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQPqDsBpMdb0tfebht7y2t31R9wQiPItU3erj-W5z0uGyqKso0Y_SuTxNeveKOzr1U8hthE6kgXZakddwuPxp5KgVnGdgA0UTjLwzmNfxQ.mp4?_nc_cat=101&_nc_sid=8bf8fe&_nc_ht=video-iad3-2.xx.fbcdn.net&_nc_ohc=zsowM-Lix1EQ7kNvwHB-cAE&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTQ5Nzc2MjUxNTYxOTE4NCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=wxN2R0aWdq2ndcj6x3p_EA&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U_O9MkGoPeoA7tu9LrPmvC5idqrd0f56qmRYsR_wz9Hj-J3D76zCETIpcIyY9BMr2yeSTzWUy_U2KMPX5JnocfYqL_Vm22C-SdOGzD_VUn8MX3f1igW3_WSGxEU&oh=00_AQU3l89GpWAZlsNLsX7hDeT4TqITNKJ9_WGN9JXgSR03kQ&oe=6B1671F5&bitrate=190417&tag=sve_sd"
       ],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796256043,
       "seq": 28,
@@ -546,7 +546,8 @@
         "title": null
       },
       "saved_as": "1703966854588475.mp4",
-      "video_message_id": "3EB0FF6805403283960D3B"
+      "video_message_id": "3EB0FF6805403283960D3B",
+      "text_message_id": "3EB0286E1E6F99D692F6B5"
     }
   },
   "next_seq": 29,
