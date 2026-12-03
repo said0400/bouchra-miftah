@@ -557,9 +557,22 @@
       "seq": 29,
       "published_at": 1796313679,
       "last_error": "video longer than max_source_seconds (600s)"
+    },
+    "dc5729e9dd3b9f38": {
+      "url": "https://www.facebook.com/share/v/1MhanDVY6D/",
+      "link": "https://www.facebook.com/share/v/1MhanDVY6D/",
+      "text": "كيفاش حول مامبا فيت دار ديالو من تصميم قديم لجديد فمدة أقل من شهرين 👀",
+      "video_sent": false,
+      "text_sent": false,
+      "status": "skipped",
+      "attempts": 0,
+      "discovered_at": 1796336413,
+      "seq": 30,
+      "source": "manual",
+      "last_error": "video longer than max_source_seconds (600s)"
     }
   },
-  "next_seq": 30,
+  "next_seq": 31,
   "health": {
     "failures": 0,
     "alerted": false
