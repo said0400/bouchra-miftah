@@ -527,13 +527,9 @@
       "url": "https://www.facebook.com/reel/1703966854588475/",
       "link": "https://www.facebook.com/reel/1703966854588475/",
       "text": "من الذاكرة فاش ياسين بونو ربح جائزة أفضل حارس مرمى فإفريقيا من قلب دارو ❤️",
-      "direct_urls": [
-        "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQMfKfoDLV7FYFUen-zHgcZ-xRwiAINb0k87p7C4hXNDWV1IYHZi0Lv6kDAHzGPejnVPgGLNWvMOsGWgkxrmvS3uXFW-sri7CqAqMyDgXG0NXQ.mp4?_nc_cat=108&_nc_sid=5e9851&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=KvJTOAWIr_4Q7kNvwGSLYNg&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE0OTc3NjI1MTU2MTkxODQsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTg4LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=9798ab8435c3e5a2&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC80MUFBRDIzOEQ0NEI0ODY0QkY0Q0I5RkU3QTVGRjdDNV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzE0NzQwNjIxQTMyRTQ3QzJCODY0NTg3NURCREIwNEMxX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbgtZyroI2pBRUCKAJDMywXQGeGZmZmZmYYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=wxN2R0aWdq2ndcj6x3p_EA&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U-QBLDFjFbrHvvmPhWYbOj3xbqYVKUL81GKidAnjzAVMR9nwaD982AwOBloolBtOfZNivSg4JsuLCidiR7h2OB9Xn4ufLoLFrFt8tETa90lnYs4w2KwGw34U95I&oh=00_AQVb9zX84FjtcnPvwLoXqEX4nyFbycs5QL_KY4HFjlJPYA&oe=6B1692F4&bitrate=607949&tag=dash_h264-basic-gen2_720p",
-        "https://video-iad3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQPqDsBpMdb0tfebht7y2t31R9wQiPItU3erj-W5z0uGyqKso0Y_SuTxNeveKOzr1U8hthE6kgXZakddwuPxp5KgVnGdgA0UTjLwzmNfxQ.mp4?_nc_cat=101&_nc_sid=8bf8fe&_nc_ht=video-iad3-2.xx.fbcdn.net&_nc_ohc=zsowM-Lix1EQ7kNvwHB-cAE&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTQ5Nzc2MjUxNTYxOTE4NCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoxODgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=wxN2R0aWdq2ndcj6x3p_EA&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U_O9MkGoPeoA7tu9LrPmvC5idqrd0f56qmRYsR_wz9Hj-J3D76zCETIpcIyY9BMr2yeSTzWUy_U2KMPX5JnocfYqL_Vm22C-SdOGzD_VUn8MX3f1igW3_WSGxEU&oh=00_AQU3l89GpWAZlsNLsX7hDeT4TqITNKJ9_WGN9JXgSR03kQ&oe=6B1671F5&bitrate=190417&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796256043,
       "seq": 28,
@@ -547,7 +543,8 @@
       },
       "saved_as": "1703966854588475.mp4",
       "video_message_id": "3EB0FF6805403283960D3B",
-      "text_message_id": "3EB0286E1E6F99D692F6B5"
+      "text_message_id": "3EB0286E1E6F99D692F6B5",
+      "completed_at": 1796256207
     }
   },
   "next_seq": 29,
