@@ -657,10 +657,9 @@
       "url": "https://www.facebook.com/reel/1190638430288204/",
       "link": "https://www.facebook.com/reel/1190638430288204",
       "text": "hhhhhh",
-      "direct_urls": [],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796468755,
       "seq": 35,
@@ -674,7 +673,8 @@
       },
       "saved_as": "1190638430288204.mp4",
       "video_message_id": "3EB0EAA7E39313EB9996B6",
-      "text_message_id": "3EB0602ED3FABCD71475C1"
+      "text_message_id": "3EB0602ED3FABCD71475C1",
+      "completed_at": 1796468783
     }
   },
   "next_seq": 36,
