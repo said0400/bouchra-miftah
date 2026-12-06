@@ -705,8 +705,8 @@
       "text": "wahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
       "direct_urls": [],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796571820,
       "seq": 37,
@@ -719,7 +719,8 @@
         "title": null
       },
       "saved_as": "44c75868612f526f.mp4",
-      "video_message_id": "3EB0DBFE8DDA1800679AB4"
+      "video_message_id": "3EB0DBFE8DDA1800679AB4",
+      "text_message_id": "3EB08C289FA07EED149044"
     }
   },
   "next_seq": 38,
