@@ -726,10 +726,9 @@
       "url": "https://www.facebook.com/share/v/1A81oySSiM/",
       "link": "https://www.facebook.com/share/v/1A81oySSiM/",
       "text": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
-      "direct_urls": [],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796571946,
       "seq": 38,
@@ -743,7 +742,8 @@
       },
       "saved_as": "af311630741928e4.mp4",
       "video_message_id": "3EB069DA6AFC1E6DEDDEF9",
-      "text_message_id": "3EB0C8195DADBDF4615DAA"
+      "text_message_id": "3EB0C8195DADBDF4615DAA",
+      "completed_at": 1796571986
     }
   },
   "next_seq": 39,
