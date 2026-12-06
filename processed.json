@@ -775,20 +775,21 @@
       "video_sent": false,
       "text_sent": false,
       "status": "failed",
-      "attempts": 1,
+      "attempts": 2,
       "discovered_at": 1796573524,
       "seq": 40,
       "source": "manual",
       "last_error": "ERROR: [facebook] 1188257883881092: No video found. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Otherwise, if the post is accessible in browser without being logged-in, please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U\n",
-      "last_attempt": 1796573527
+      "last_attempt": 1796580103
     }
   },
   "next_seq": 41,
   "health": {
-    "failures": 0,
-    "alerted": false
+    "failures": 1,
+    "alerted": false,
+    "last_error": "ERROR: [facebook] 1188257883881092: No video found. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to "
   },
-  "last_success": 1796572842,
+  "last_success": 1796580061,
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
