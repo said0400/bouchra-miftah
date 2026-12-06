@@ -749,10 +749,9 @@
       "url": "https://www.facebook.com/share/v/1FV1xThYd9/",
       "link": "https://www.facebook.com/share/v/1FV1xThYd9/",
       "text": "",
-      "direct_urls": [],
       "video_sent": true,
       "text_sent": false,
-      "status": "video_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796573413,
       "seq": 39,
@@ -765,7 +764,8 @@
         "title": "تفرج تاللخر 😱😂"
       },
       "saved_as": "0d35a497c625c89d.mp4",
-      "video_message_id": "3EB05FFB6EE99C29D33CF4"
+      "video_message_id": "3EB05FFB6EE99C29D33CF4",
+      "completed_at": 1796573448
     }
   },
   "next_seq": 40,
