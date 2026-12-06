@@ -698,9 +698,31 @@
       "video_message_id": "3EB0B1FA76DC5C94EDD66B",
       "text_message_id": "3EB0DD23E3EB9EFC414AC3",
       "completed_at": 1796538866
+    },
+    "44c75868612f526f": {
+      "url": "https://www.facebook.com/share/v/1A1KeB2DzD/",
+      "link": "https://www.facebook.com/share/v/1A1KeB2DzD/",
+      "text": "wahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+      "direct_urls": [],
+      "video_sent": true,
+      "text_sent": false,
+      "status": "video_sent",
+      "attempts": 0,
+      "discovered_at": 1796571820,
+      "seq": 37,
+      "source": "manual",
+      "picks": {
+        "top": "top_09.mp4",
+        "outro": "outro_04.mp4",
+        "music": "music_04.mp3",
+        "music_frac": 0.886319,
+        "title": null
+      },
+      "saved_as": "44c75868612f526f.mp4",
+      "video_message_id": "3EB0DBFE8DDA1800679AB4"
     }
   },
-  "next_seq": 37,
+  "next_seq": 38,
   "health": {
     "failures": 0,
     "alerted": false
@@ -709,28 +731,25 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_09.mp4",
       "top_05.mp4",
       "top_02.mp4",
       "top_07.mp4",
       "top_06.mp4"
     ],
     "outro": [
-      "outro_04.mp4",
       "outro_03.mp4",
       "outro_06.mp4",
       "outro_05.mp4",
       "outro_02.mp4"
     ],
     "music": [
-      "music_04.mp3",
       "music_01.mp3",
       "music_02.mp3"
     ]
   },
   "last_pick": {
-    "top": "top_04.mp4",
-    "outro": "outro_01.mp4",
-    "music": "music_03.mp3"
+    "top": "top_09.mp4",
+    "outro": "outro_04.mp4",
+    "music": "music_04.mp3"
   }
 }
