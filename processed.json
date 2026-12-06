@@ -682,8 +682,8 @@
       "text": "hhhhhhhhhh",
       "direct_urls": [],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796538739,
       "seq": 36,
@@ -696,7 +696,8 @@
         "title": null
       },
       "saved_as": "a2bcb7153df219e0.mp4",
-      "video_message_id": "3EB0B1FA76DC5C94EDD66B"
+      "video_message_id": "3EB0B1FA76DC5C94EDD66B",
+      "text_message_id": "3EB0DD23E3EB9EFC414AC3"
     }
   },
   "next_seq": 37,
