@@ -744,9 +744,31 @@
       "video_message_id": "3EB069DA6AFC1E6DEDDEF9",
       "text_message_id": "3EB0C8195DADBDF4615DAA",
       "completed_at": 1796571986
+    },
+    "0d35a497c625c89d": {
+      "url": "https://www.facebook.com/share/v/1FV1xThYd9/",
+      "link": "https://www.facebook.com/share/v/1FV1xThYd9/",
+      "text": "",
+      "direct_urls": [],
+      "video_sent": true,
+      "text_sent": false,
+      "status": "video_sent",
+      "attempts": 0,
+      "discovered_at": 1796573413,
+      "seq": 39,
+      "source": "manual",
+      "picks": {
+        "top": "top_02.mp4",
+        "outro": "outro_06.mp4",
+        "music": "music_02.mp3",
+        "music_frac": 0.434429,
+        "title": "تفرج تاللخر 😱😂"
+      },
+      "saved_as": "0d35a497c625c89d.mp4",
+      "video_message_id": "3EB05FFB6EE99C29D33CF4"
     }
   },
-  "next_seq": 39,
+  "next_seq": 40,
   "health": {
     "failures": 0,
     "alerted": false
@@ -755,22 +777,23 @@
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
-      "top_02.mp4",
       "top_07.mp4",
       "top_06.mp4"
     ],
     "outro": [
-      "outro_06.mp4",
       "outro_05.mp4",
       "outro_02.mp4"
     ],
-    "music": [
-      "music_02.mp3"
+    "music": [],
+    "title": [
+      "تفرج تاللخر غيهرب ليك 😂😂",
+      "شي نهار غيهرب ليا مع هادو 😂😂"
     ]
   },
   "last_pick": {
-    "top": "top_05.mp4",
-    "outro": "outro_03.mp4",
-    "music": "music_01.mp3"
+    "top": "top_02.mp4",
+    "outro": "outro_06.mp4",
+    "music": "music_02.mp3",
+    "title": "تفرج تاللخر 😱😂"
   }
 }
