@@ -785,11 +785,10 @@
   },
   "next_seq": 41,
   "health": {
-    "failures": 1,
-    "alerted": false,
-    "last_error": "ERROR: [facebook] 1188257883881092: No video found. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to "
+    "failures": 0,
+    "alerted": false
   },
-  "last_success": 1796593466,
+  "last_success": 1796594447,
   "heartbeat": "2026-W49",
   "bags": {
     "top": [
