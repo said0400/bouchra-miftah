@@ -786,13 +786,9 @@
       "url": "https://www.facebook.com/reel/1625625875499570/",
       "link": "https://www.facebook.com/reel/1625625875499570/",
       "text": "خالد الإدريسي حقق واحد من أحلام والده بمشروعه الجديد وافتتحو مع والدته في لحظة مؤثرة ❤️",
-      "direct_urls": [
-        "https://video-dfw6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQOroEdwiItg4RnCkm6LPkyp4U2YgoI31bPdhNYmLU6AVlVAPvBRRcEFMJkEEWLMwqahv4d8uhThqji7JrGiy9cp-GaXaIufu4NBSi9ngmNhmg.mp4?_nc_cat=105&_nc_sid=5e9851&_nc_ht=video-dfw6-1.xx.fbcdn.net&_nc_ohc=eigGFXylt48Q7kNvwHmyU7Z&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIxODIwNDc5MzU3MjYzOTAsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjE4LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=6ad23d68bd4b910f&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9EQTE5MUYyRjk0RDU0QzI0OUFEOUI4NkU1M0FCOEFDMF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzYxQjdFNzczNUQ1OTQyQjM4RkE2RkE0QUFDQTQ0N0M5X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbsjLyB9KPgBxUCKAJDMywXQGtRDlYEGJMYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=QhDwi2pXRsUFGf9nNlEhzw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U62kGlRynu5GsY4_gMIu0fG2jIgPP58NTqt7Bp6ou0RXmIWC2lrKZXS9K6Xug28Ak5uArWbEZSR4XF3KSrpxXJ8vIouoY8CHYnI3mcbfgJhQ7fD1O7IwR3EW8kU&oh=00_AQUqUNcdZ6eItJvZ3DHrNZ6IuqPtIky42HwTQqcrwzcAxQ&oe=6B1BE223&bitrate=1308424&tag=dash_h264-basic-gen2_720p",
-        "https://video-dfw5-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQOo237tffaU5K9mVV_QljZPSSeyBH5nhsvbJ_aOkwQJsBZRwgRMUdAjHJdecfk41LJB5tEp9y8pXw0KawJj81jp6RRvglfHSw1ip9rTIQ.mp4?_nc_cat=106&_nc_sid=8bf8fe&_nc_ht=video-dfw5-1.xx.fbcdn.net&_nc_ohc=FnA2I2pjEAMQ7kNvwHdhtmQ&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjE4MjA0NzkzNTcyNjM5MCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=QhDwi2pXRsUFGf9nNlEhzw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U_ByS0TmBeJICWNLqSlgimePNz2eySVRgCIVrmNuajfPOmUS-yQ8z0GUn6nkjtXlD7lmbBVCOz7z1PK_yIZzqF-qGvaYPD4vNWHxUhLmiRi5xoPLlzkVHcS8Fs4&oh=00_AQUhFW8ojQWlWuEBNOea0B0EZ1UYiqQNE_ZLlLctRtH4-Q&oe=6B1BD928&bitrate=366471&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796608844,
       "seq": 41,
@@ -807,7 +803,8 @@
       "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1625625875499570.mp4",
       "video_size_mb": 153.5,
       "video_message_id": "3EB087856A1C4DC1EFDA4A",
-      "text_message_id": "3EB00ED4628272DBA830CD"
+      "text_message_id": "3EB00ED4628272DBA830CD",
+      "completed_at": 1796609032
     },
     "1494975872734557": {
       "url": "https://www.facebook.com/reel/1494975872734557/",
@@ -817,13 +814,22 @@
         "https://video-lga3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQMYW7D85U6PjbEXK-LRDB0Cd3ITD4nGn5Y6CZxq4sXgXK_CnsH9-zcOwUSggj0hp2eddGFqR3BuRi47eUJ7bx6-QrbGwAcFbXffizQSL3GwEQ.mp4?_nc_cat=103&_nc_sid=5e9851&_nc_ht=video-lga3-1.xx.fbcdn.net&_nc_ohc=qdl6MDZDqH0Q7kNvwGTPo0n&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE0NjU5ODc4MTg5ODM2MjQsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjI2LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=97e9225b9cd16882&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC84MkY3QTQ5MUM4Q0U0RTJDQTQ4M0RDRDBENkFGMjIwM19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzYwNzlGNTgwOTU5OTQ1RDM4NDAwQUMxM0YyM0YwMDQ2X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACaQw5Cz3NOaBRUCKAJDMywXQGxAAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=fVwpca_W1_OJBRUcMTRN7A&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U3amZ-QKvb_DE6NWyI4fRkBIIMcL3HhnGC1Nbjg-229XiEJPJspyJwiiR89v1crlfqVwUAQVM2e4gF2vQUO_MiANH61vEXiVJr1wIGOLB98Fk6SD8LET1n0CzWE&oh=00_AQWy2yVNpu-rL-7kJntYOMo2kiA7VqB2h3dbOdMtC62lYQ&oe=6B1BCB5D&bitrate=935667&tag=dash_h264-basic-gen2_720p",
         "https://video-lga3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQNF-nitfJHD4DbmXYchlX-Hn7ci0fWi58E8hQusoySDyCsKdO34RLIMHjLEoV8sVn4FCFetskrQHQ6BmL0IbFeerlwccdrlzbuKDCzZUA.mp4?_nc_cat=111&_nc_sid=8bf8fe&_nc_ht=video-lga3-1.xx.fbcdn.net&_nc_ohc=i8-GnGfhUcYQ7kNvwGrNc5C&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTQ2NTk4NzgxODk4MzYyNCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMjYsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=fVwpca_W1_OJBRUcMTRN7A&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U37T0DZyhKHkxdpNrRS9Rnnp7L_qoB6vT9Nrn8J2wHBcKV5tJ_Og6dmfk_KJN062UT5IE-g-vrzDyDdSXTkKz-zvOjdaoVdOoJ5meH8frF1_yKg5L23ugCfOlT8&oh=00_AQWsYrU0vMfY6632vkKeHMYDRT83GyMvuFdP_CQsNSFZlQ&oe=6B1BD3AB&bitrate=266748&tag=sve_sd"
       ],
-      "video_sent": false,
+      "video_sent": true,
       "text_sent": false,
-      "status": "queued",
+      "status": "video_sent",
       "attempts": 0,
       "discovered_at": 1796608844,
       "seq": 42,
-      "published_at": 1796607175
+      "published_at": 1796607175,
+      "picks": {
+        "top": "top_06.mp4",
+        "outro": "outro_02.mp4",
+        "music": "music_02.mp3",
+        "music_frac": 0.616366,
+        "title": null
+      },
+      "saved_as": "1494975872734557.mp4",
+      "video_message_id": "3EB0DA1D02BDF04B2874DC"
     }
   },
   "next_seq": 43,
@@ -834,14 +840,9 @@
   "last_success": 1796608844,
   "heartbeat": "2026-W50",
   "bags": {
-    "top": [
-      "top_06.mp4"
-    ],
-    "outro": [
-      "outro_02.mp4"
-    ],
+    "top": [],
+    "outro": [],
     "music": [
-      "music_02.mp3",
       "music_03.mp3",
       "music_01.mp3"
     ],
@@ -851,9 +852,9 @@
     ]
   },
   "last_pick": {
-    "top": "top_07.mp4",
-    "outro": "outro_05.mp4",
-    "music": "music_04.mp3",
+    "top": "top_06.mp4",
+    "outro": "outro_02.mp4",
+    "music": "music_02.mp3",
     "title": "تفرج تاللخر 😱😂"
   }
 }
