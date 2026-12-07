@@ -791,8 +791,8 @@
         "https://video-dfw5-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQOo237tffaU5K9mVV_QljZPSSeyBH5nhsvbJ_aOkwQJsBZRwgRMUdAjHJdecfk41LJB5tEp9y8pXw0KawJj81jp6RRvglfHSw1ip9rTIQ.mp4?_nc_cat=106&_nc_sid=8bf8fe&_nc_ht=video-dfw5-1.xx.fbcdn.net&_nc_ohc=FnA2I2pjEAMQ7kNvwHdhtmQ&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjE4MjA0NzkzNTcyNjM5MCwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=QhDwi2pXRsUFGf9nNlEhzw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U_ByS0TmBeJICWNLqSlgimePNz2eySVRgCIVrmNuajfPOmUS-yQ8z0GUn6nkjtXlD7lmbBVCOz7z1PK_yIZzqF-qGvaYPD4vNWHxUhLmiRi5xoPLlzkVHcS8Fs4&oh=00_AQUhFW8ojQWlWuEBNOea0B0EZ1UYiqQNE_ZLlLctRtH4-Q&oe=6B1BD928&bitrate=366471&tag=sve_sd"
       ],
       "video_sent": true,
-      "text_sent": false,
-      "status": "video_sent",
+      "text_sent": true,
+      "status": "text_sent",
       "attempts": 0,
       "discovered_at": 1796608844,
       "seq": 41,
@@ -806,7 +806,8 @@
       },
       "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1625625875499570.mp4",
       "video_size_mb": 153.5,
-      "video_message_id": "3EB087856A1C4DC1EFDA4A"
+      "video_message_id": "3EB087856A1C4DC1EFDA4A",
+      "text_message_id": "3EB00ED4628272DBA830CD"
     },
     "1494975872734557": {
       "url": "https://www.facebook.com/reel/1494975872734557/",
