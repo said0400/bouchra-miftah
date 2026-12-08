@@ -856,13 +856,9 @@
       "url": "https://www.facebook.com/reel/1711748654001044/",
       "link": "https://www.facebook.com/reel/1711748654001044/",
       "text": "Hhhhhhhhhhhhhhhhhh",
-      "direct_urls": [
-        "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNlF--ZvqnrTKuYgqTEBvroT4iDKwdCveFehVFKz-yc1A0F-sqX4seOdbGGR59Ox3RhJSqI1qIX1oEJyBFKlhve0rweXlW_hDEdRhJw5pMaXg.mp4?_nc_cat=109&_nc_sid=5e9851&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=7uV03B2QMNgQ7kNvwG1-D6b&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjQyOTc0NzQyOTM4Nzc0MTcsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjIyLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=b3417fefc9dd15b4&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC9BRjYyOEE5QjExMDQ0MjJCODUxQTk3NTE4RUNGRjAzMV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzVBNzZFQ0M5MkQ2RDQ5QTNBNjg2OTlCOUE3RDBFOTIxX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbSqr7L9qGiDxUCKAJDMywXQGvFT987ZFoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=8Qb4UNA000Zp-Q9EJUEkFQ&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U8MELV_F8ZhTrlsX7ZwsYebR8cHjfFwyvEfhixlCkVLfaBpLRPu8Us6I-9CVKuQv2KWqtWGt8zvunkrfm1zEJoC23lZoQeR9LmB-OOL7JMMKQ3f3qYswdRKnHsg&oh=00_AQUlZ6Uex9gKBEtMkguAXK0A5HOQTWh96KuL5G0o7G4RNA&oe=6B1D14F7&bitrate=869164&tag=dash_h264-basic-gen2_720p",
-        "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQORdn9nPXrEaB4Y6HmhmQMr9OyXNMyKrXU3qgviTrJQ17dNN7Mpmx9HaQeft4zMZOYnkOB3b4G8Cs47Nr8Ob7SOqWttXyHMgLzgIv0DPw.mp4?_nc_cat=111&_nc_sid=8bf8fe&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=DwjnhS_7QDkQ7kNvwG22Mg-&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6NDI5NzQ3NDI5Mzg3NzQxNywiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMjIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=8Qb4UNA000Zp-Q9EJUEkFQ&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U_48pUjFMlkbK0jX77OIGPz9IaEBsMPHJkwJ_gcsB3B_h7JgNFnBJH8KbzHlciGKstUvf8qtNUT_8iORfk--5nu2SUrkIuWE5DlMbKByskvi1xMqP_V20Q4NaEo&oh=00_AQWw5rRhSGJENtJtJGCRYAVjVYEzFdLhmrlM-ajIN3W6Ag&oe=6B1D198F&bitrate=259904&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796688044,
       "seq": 44,
@@ -876,7 +872,8 @@
       },
       "saved_as": "1711748654001044.mp4",
       "video_message_id": "3EB04F753C91D9EE64DFE5",
-      "text_message_id": "3EB05DE776F66DCDF373CF"
+      "text_message_id": "3EB05DE776F66DCDF373CF",
+      "completed_at": 1796688263
     }
   },
   "next_seq": 45,
