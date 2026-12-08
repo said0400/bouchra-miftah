@@ -878,8 +878,9 @@
   },
   "next_seq": 45,
   "health": {
-    "failures": 0,
-    "alerted": false
+    "failures": 1,
+    "alerted": false,
+    "last_error": "Apify run Nk77EXs1JzodbGHa5 timed out after 300s"
   },
   "last_success": 1796731282,
   "heartbeat": "2026-W50",
