@@ -878,11 +878,10 @@
   },
   "next_seq": 45,
   "health": {
-    "failures": 1,
-    "alerted": false,
-    "last_error": "Apify start failed: ReadTimeout"
+    "failures": 0,
+    "alerted": false
   },
-  "last_success": 1796817657,
+  "last_success": 1796832044,
   "heartbeat": "2026-W50",
   "bags": {
     "top": [
