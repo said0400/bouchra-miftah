@@ -879,13 +879,9 @@
       "url": "https://www.facebook.com/reel/1185663067744855/",
       "link": "https://www.facebook.com/reel/1185663067744855/",
       "text": "مهدي بطل العالم تلاقى باللاعب المغربي نائل العيناوي مباشرة من بعد أداء مناسك العمرة ❤️🇲🇦",
-      "direct_urls": [
-        "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m366/AQMhLpfivoSgihT2IQaRQ4JA5JIPhcVCecRSbTRzVMqQ_8-dijEIWUg0f9ZpNPvrkY3nPVE5vcktMjP4PXVwYMPJ0VLO8Q1vBkmsFITR8U3aAA.mp4?_nc_cat=103&_nc_sid=5e9851&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=gmhwp23Tm2EQ7kNvwGHcfa_&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIyMjAxNjQ1NDUyMDIxNzUsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjExLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=69e1213c639cf995&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8wQzQyQThGNDJDRTE0NzcyOThDQjYxRjU0RDYyMTE1Ql9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0QxQTRGRDU2NkJDRDRGN0ZCQ0MxQUNGOUQ5OTMwQzJDX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACb-n_rwys7xBxUCKAJDMywXQGpkQYk3S8cYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=wPA_MoAOgzkQcuWC2vhqsQ&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U0e270OfA0Dn3vEbPWJAzq_ymtf3MUAXLP-yQLFqi_E3022deNiDYm-GpkDCFOVSW1Rvuggisykv5YuqhhN3KNYc5HKGG2-QNpqQA3_PDaMfXu_31zpnrvuOlvY&oh=00_AQUKnXsvYPG6GNhdTYuhGLHiv-7dWTNna3Tgvty1-svA_Q&oe=6B1FCC75&bitrate=1105716&tag=dash_h264-basic-gen2_720p",
-        "https://video-lga3-2.xx.fbcdn.net/o1/v/t2/f2/m412/AQNzB4FRi1XJdV9m14zOcaK4OEwmMCSwvZWDfF5OT1uUazgzJiZ18yNNx8uGC_0JxpkN1_y9UedORC5WygRaWWzY7yxhDDcKB7zZ2XhxuA.mp4?_nc_cat=110&_nc_sid=8bf8fe&_nc_ht=video-lga3-2.xx.fbcdn.net&_nc_ohc=nLaE2Mbk3UIQ7kNvwGqUGen&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjIyMDE2NDU0NTIwMjE3NSwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTEsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=wPA_MoAOgzkQcuWC2vhqsQ&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U8VZGvkopcC0FxoK5EdugsblzPKZIqbYn6GlWdw-buWDHJNwjTH6Ph1b0e2CwWtzTjhN-Kn03vOmke_vP8PsLPuvID4P6X5IYtq8SwtWOp_TVBSUwEar4WUMDAQ&oh=00_AQVQS2j75fz2lSpYG_QlYL6kIIuQxEd1SVIw5Y_m9MYU3w&oe=6B1FAB80&bitrate=273696&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1796860847,
       "seq": 45,
@@ -900,7 +896,8 @@
       "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1185663067744855.mp4",
       "video_size_mb": 125.6,
       "video_message_id": "3EB07CE81C58D38B319342",
-      "text_message_id": "3EB0C6FC96118C331E507E"
+      "text_message_id": "3EB0C6FC96118C331E507E",
+      "completed_at": 1796861073
     }
   },
   "next_seq": 46,
