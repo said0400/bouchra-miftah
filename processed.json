@@ -898,18 +898,43 @@
       "video_message_id": "3EB07CE81C58D38B319342",
       "text_message_id": "3EB0C6FC96118C331E507E",
       "completed_at": 1796861073
+    },
+    "1834197591193447": {
+      "url": "https://www.facebook.com/reel/1834197591193447/",
+      "link": "https://www.facebook.com/reel/1834197591193447/",
+      "text": "صانع محتوى مشهور تلاقى مع لاعب المغربي إلياس أخوماش فجولة وسط الفريق الاسباني ❤️",
+      "direct_urls": [
+        "https://video-iad6-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNiDLtIka8iMiJEkDwP0rIcr9GxDdMssKCPjQHCg0DHDlVDF-a6RrE9fC6YiEoDHnehDlBXIUfIX_RMajs0rmld8E1W-kgtCTN3DewZVeKjkQ.mp4?_nc_cat=105&_nc_sid=5e9851&_nc_ht=video-iad6-1.xx.fbcdn.net&_nc_ohc=Fp6exAXBIJEQ7kNvwFRIrQF&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjIyNTk1NTA1ODEyOTAzMTcsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MjE1LCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=86cf1a41b7174289&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC81N0IzMUQwMDVGNEM0RDQ1QjMxOEE2NEVDNTUxRDg2MF9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0VCRjBDQUE5Qzg4NzRFOTg5ODcyQzc5Qzg4OEQ4MzQzX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACaa1f_bk8ODCBUCKAJDMywXQGr8zMzMzM0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=1WlER14MnyYNYVNEYuxzyA&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U9WG-CTQTeyAzXzXxjTMrFsADTW-FclG6TIxlxR1wB9ccSS8UVbxlrQL5z-CfKXDKvgMLmH9jolUMQTn-cVhQU5QA0qiX1de_DZ94fTtZDJvZuygdx-fLXXHIjA&oh=00_AQUZDR-gMFFN4S6wY_32_Jdb1zrzvzgbZ-p6VsaY0vFqdQ&oe=6B1FC9D7&bitrate=1003818&tag=dash_h264-basic-gen2_720p",
+        "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQPYd-Wx3ZGrhfXezrQDBGdQG0pwOUEtqJmIzjCFEhZuI2bMe_SeGUjxKn6acQGxlZ0ilkWCB90Fp-eK0Wo5LuWNXZ0J0-hwwHPaID3WKw.mp4?_nc_cat=102&_nc_sid=8bf8fe&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=LOfKrpywauUQ7kNvwHw7avG&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MjI1OTU1MDU4MTI5MDMxNywiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjoyMTUsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=1WlER14MnyYNYVNEYuxzyA&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U6YFAHjWditl0SnkfocMuuIh0UGLukHgtk_cx8BBGQ8AUV2VRJF3I5MV2-B5dKngYxNO8ynR-XYvvqaM-aCmey_GXd9p3FuxOAh4RfPqDIFpWj7smTEU0O6_Kjw&oh=00_AQVEAG09xIPJsnA_OdKxw_9YZ5T21Uw2DqeXzYgo4hrMPw&oe=6B1FCE7C&bitrate=250026&tag=sve_sd"
+      ],
+      "video_sent": true,
+      "text_sent": false,
+      "status": "video_sent",
+      "attempts": 0,
+      "discovered_at": 1796868040,
+      "seq": 46,
+      "published_at": 1796860994,
+      "picks": {
+        "top": "top_05.mp4",
+        "outro": "outro_03.mp4",
+        "music": "music_02.mp3",
+        "music_frac": 0.314965,
+        "title": null
+      },
+      "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1834197591193447.mp4",
+      "video_size_mb": 126.7,
+      "video_message_id": "3EB059CF6BAB81FA188EF4"
     }
   },
-  "next_seq": 46,
+  "next_seq": 47,
   "health": {
     "failures": 0,
     "alerted": false
   },
-  "last_success": 1796860847,
+  "last_success": 1796868040,
   "heartbeat": "2026-W50",
   "bags": {
     "top": [
-      "top_05.mp4",
       "top_07.mp4",
       "top_01.mp4",
       "top_06.mp4",
@@ -918,12 +943,10 @@
       "top_09.mp4"
     ],
     "outro": [
-      "outro_03.mp4",
       "outro_04.mp4",
       "outro_01.mp4"
     ],
     "music": [
-      "music_02.mp3",
       "music_04.mp3",
       "music_01.mp3"
     ],
@@ -933,9 +956,9 @@
     ]
   },
   "last_pick": {
-    "top": "top_02.mp4",
-    "outro": "outro_05.mp4",
-    "music": "music_03.mp3",
+    "top": "top_05.mp4",
+    "outro": "outro_03.mp4",
+    "music": "music_02.mp3",
     "title": "تفرج تاللخر 😱😂"
   }
 }
