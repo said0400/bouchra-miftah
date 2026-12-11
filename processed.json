@@ -975,13 +975,9 @@
       "url": "https://www.facebook.com/reel/1728604712221312/",
       "link": "https://www.facebook.com/reel/1728604712221312/",
       "text": "أمين مول طون فجولة استكشافية وسط أزقة وشوارع مدينة فاس 😅❤️",
-      "direct_urls": [
-        "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m366/AQN5r8D7EUsYmLvHtfWXp9vkxl2O3l__UU3CLQG_KndP4rKEO5k7HXjaaEOP3QZ9YXJTbwz1FGFakHrA-o_6yfssykeZVbE_tENR_cmoPUFHyQ.mp4?_nc_cat=105&_nc_sid=5e9851&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=9mu9H26ai8sQ7kNvwEUH40O&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE4NTI5OTkwMDI1NzI0ODUsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MzExLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&vs=913cb4986250c232&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC80ODZFN0Q4MjJEQUQ0NjE2QTIzNjRGRDNBOUQ5RDg4OV9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50L0E1RTQyRDBEMkYxRjQ4MkVBREM0NDlEMTk2RjYzNUE1X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACaKm4q13tLKBhUCKAJDMywXQHN4hysCDEoYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=FdlnsZbj2MbWfVT2pDgwnw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U3N-knvECxmW8IrPEdFd1YJxiLXvmXrRPB9I8u8mhifJeqSndgo39RF_m3zrSL-q83m-mnJDGCUmtdWVFvEzgIYm8XhosE6ce3G9oat82fcACfVHT7Ee261R7g0&oh=00_AQXdqNdDD44p-xhzSoOTzlwZK-Mm6AmnmxWHaWDGLyjsrw&oe=6B220CDF&bitrate=1936012&tag=dash_h264-basic-gen2_720p",
-        "https://video-lga3-3.xx.fbcdn.net/o1/v/t2/f2/m412/AQMB9CSiInVX4pZL1uVlRz83v2bK5gazJ3r12007SjtRIlxS-RxlI2MG_JImTD3UcrGfrC2eiZZdj17kI85b5A3PVvtSg75Huzjjau_hKA.mp4?_nc_cat=110&_nc_sid=8bf8fe&_nc_ht=video-lga3-3.xx.fbcdn.net&_nc_ohc=NSkQ2Ldg8aAQ7kNvwG89fNW&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYwLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6MTg1Mjk5OTAwMjU3MjQ4NSwiYXNzZXRfYWdlX2RheXMiOjAsInZpX3VzZWNhc2VfaWQiOjEwMTIyLCJkdXJhdGlvbl9zIjozMTEsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=FdlnsZbj2MbWfVT2pDgwnw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U2C72qmlk8PpUHLgdKu4HRTuMCSzacPTMXia96SV_4QkBaUME6Qn3TYFM-EkxOhxqacpN-cCd5uR7uD62WcpNnfOKd5J2vYahhWhsOJXITV-4-Z5p7221F0HvAs&oh=00_AQVdQAXu72LmXeITjG5wx5pq9-_zte6zA6BdVD-wTGEb1A&oe=6B21EE08&bitrate=384685&tag=sve_sd"
-      ],
       "video_sent": true,
       "text_sent": true,
-      "status": "text_sent",
+      "status": "done",
       "attempts": 0,
       "discovered_at": 1797004962,
       "seq": 49,
@@ -996,7 +992,8 @@
       "video_url": "https://github.com/said0400/bouchra-miftah/releases/download/videos/1728604712221312.mp4",
       "video_size_mb": 306.4,
       "video_message_id": "3EB033EC8D4F53AC4DF623",
-      "text_message_id": "3EB0FE24F15D8B1BA73087"
+      "text_message_id": "3EB0FE24F15D8B1BA73087",
+      "completed_at": 1797005242
     }
   },
   "next_seq": 50,
