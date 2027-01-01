@@ -1022,11 +1022,10 @@
   },
   "next_seq": 51,
   "health": {
-    "failures": 1,
-    "alerted": false,
-    "last_error": "Apify status check failed: ChunkedEncodingError"
+    "failures": 0,
+    "alerted": false
   },
-  "last_success": 1798776044,
+  "last_success": 1798790464,
   "heartbeat": "2026-W53",
   "bags": {
     "top": [
